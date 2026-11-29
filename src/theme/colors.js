@@ -16,6 +16,9 @@ export const lightTheme = {
   success: '#39834F',
   error: '#C43845',
   warning: '#D99A36',
+
+  calendarDay: '#FAF2ED',
+  calendarAccent: '#9B5037',
 };
 
 export const mediumTheme = {
@@ -36,6 +39,9 @@ export const mediumTheme = {
   success: '#287D4F',
   error: '#C43845',
   warning: '#D99A36',
+
+  calendarDay: '#EDF4E8',
+  calendarAccent: '#1C5C39',
 };
 
 export const darkTheme = {
@@ -56,4 +62,7 @@ export const darkTheme = {
   success: '#6DD6A0',
   error: '#FF7B85',
   warning: '#F5C76B',
+
+  calendarDay: '#192F3D',
+  calendarAccent: '#39BCE0',
 };

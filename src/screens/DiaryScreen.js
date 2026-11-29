@@ -1,60 +1,76 @@
-import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CalendarDays } from 'lucide-react-native';
+import { ScrollView } from 'react-native';
+
 import { useTheme } from '../theme/ThemeContext';
+import { useNutrition } from '../hooks/useNutrition';
+
+import HomeHeader from './home/HomeHeader';
+import HomeGreeting from './home/HomeGreeting';
+import HomeCalendar from './home/HomeCalendar';
+import HomeMenu from './home/HomeMenu';
+
+import NutritionSummary from '../components/nutrition/NutritionSummary';
+import AddDiaryButton from '../components/diary/AddDiaryButton';
+import RecommendedRecipes from './home/RecommendedRecipes';
 
 export default function DiaryScreen() {
-  const { colors } = useTheme();
+    const { colors } = useTheme();
 
-  return (
-    <SafeAreaView
-      style={[
-        styles.container,
-        { backgroundColor: colors.background }
-      ]}
-    >
-      <View style={styles.header}>
-        <Text style={[styles.logo, { color: colors.primary }]}>
-          Meallu
-        </Text>
+    const {
+        dateKey,
+        calories,
+        protein,
+        carbs,
+        fats,
+    } = useNutrition();
 
-        <CalendarDays size={26} color={colors.primary} />
-      </View>
+    function handleAddDiary() {
+        console.log('Add to diary:', dateKey);
+    }
 
-      <Text style={[styles.title, { color: colors.text }]}>
-        My food journal
-      </Text>
+    function handleOpenDiary() {
+        console.log('Open food diary:', dateKey);
+    }
 
-      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-        Your daily meals in one place.
-      </Text>
-    </SafeAreaView>
-  );
+    function handleOpenStatistics() {
+        console.log('Open statistics:', dateKey);
+    }
+
+    return (
+        <SafeAreaView
+            style={{
+                flex: 1,
+                backgroundColor: colors.background,
+            }}
+        >
+            <HomeHeader />
+
+            <ScrollView showsVerticalScrollIndicator={false}>
+
+                <HomeGreeting />
+
+                <HomeCalendar />
+
+                <NutritionSummary
+                    calories={calories}
+                    protein={protein}
+                    carbs={carbs}
+                    fats={fats}
+                />
+
+                <AddDiaryButton
+                    onPress={handleAddDiary}
+                />
+
+                <HomeMenu
+                    onDiaryPress={handleOpenDiary}
+                    onStatisticsPress={handleOpenStatistics}
+                />
+
+                <RecommendedRecipes />
+
+            </ScrollView>
+
+        </SafeAreaView>
+    );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 16,
-    marginBottom: 30,
-  },
-  logo: {
-    fontSize: 32,
-    fontWeight: '800',
-    letterSpacing: -1,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-  },
-  subtitle: {
-    fontSize: 15,
-    marginTop: 8,
-  },
-});
