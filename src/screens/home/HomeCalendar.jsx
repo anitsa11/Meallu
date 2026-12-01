@@ -1,4 +1,6 @@
-import { View } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
 
 import { useTheme } from '../../theme/ThemeContext';
 import { useCalendar } from '../../hooks/useCalendar';
@@ -10,6 +12,7 @@ import { createCalendarStyles } from '../../components/calendar/calendarStyles';
 export default function HomeCalendar() {
     const { colors } = useTheme();
     const styles = createCalendarStyles(colors);
+    const navigation = useNavigation();
 
     const {
         today,
@@ -21,12 +24,16 @@ export default function HomeCalendar() {
         goToToday,
     } = useCalendar();
 
+    function handleOpenCalendar() {
+        navigation.navigate('Calendar');
+    }
+
     return (
         <View style={styles.container}>
 
             <CalendarHeader
-                selectedDate={selectedDate}
                 today={today}
+                selectedDate={selectedDate}
                 isToday={isToday}
                 goToToday={goToToday}
             />
@@ -37,6 +44,22 @@ export default function HomeCalendar() {
                 selectDate={selectDate}
                 changeDay={changeDay}
             />
+
+            <TouchableOpacity
+                style={styles.fullCalendarButton}
+                onPress={handleOpenCalendar}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+            >
+                <Text style={styles.fullCalendarText}>
+                    Full calendar
+                </Text>
+
+                <ChevronRight
+                    size={16}
+                    color={colors.calendarAccent}
+                />
+            </TouchableOpacity>
 
         </View>
     );

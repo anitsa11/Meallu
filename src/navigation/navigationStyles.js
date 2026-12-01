@@ -22,20 +22,20 @@ export function createNavigationStyles(colors) {
         },
 
         iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-},
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+        },
 
-activeIconContainer: {
-    backgroundColor: colors.primary,
-    borderRadius: 20,
-},
+        activeIconContainer: {
+            backgroundColor: colors.primary,
+            borderRadius: 20,
+        },
 
-        
+
 
         label: {
             fontSize: 11,
