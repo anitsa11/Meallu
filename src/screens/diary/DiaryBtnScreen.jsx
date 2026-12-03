@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '../../theme/ThemeContext';
@@ -11,21 +11,18 @@ import { createFoodDiaryStyles } from '../../components/diary/foodDiaryStyles';
 import DiaryHeader from './DiaryHeader';
 import DateSelector from './DateSelector';
 
-import { MEAL_TYPES } from './diaryConstants';
+import CaloriesSummary from './nutrition/CaloriesSummary';
+import MealSection from './meals/MealSection';
 
-import {
-    calculateTotalNutrition,
-    calculateMealGoal,
-    calculateRemaining,
-    calculateExceeded,
-} from './diaryCalculations';
+import { MEAL_TYPES } from './diaryConstants';
+import { calculateTotalNutrition } from './diaryCalculations';
 
 function getTodayDate() {
-    const date = new Date();
+    const today = new Date();
 
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
 
     return `${year}-${month}-${day}`;
 }
@@ -34,7 +31,11 @@ export default function DiaryBtnScreen() {
     const { colors } = useTheme();
     const styles = createFoodDiaryStyles(colors);
 
-    const { dailyGoal, getEntriesByDate } = useDiary();
+    const {
+        dailyGoal,
+        getEntriesByDate,
+        deleteFood,
+    } = useDiary();
 
     const [selectedDate, setSelectedDate] = useState(getTodayDate);
 
@@ -42,15 +43,19 @@ export default function DiaryBtnScreen() {
 
     const totalNutrition = calculateTotalNutrition(dailyEntries);
 
-    const remaining = calculateRemaining(
-        totalNutrition.calories,
-        dailyGoal
-    );
+    function handleAddFood(mealType) {
+        Alert.alert(
+            'Add food',
+            `Add food to ${mealType}`
+        );
+    }
 
-    const exceeded = calculateExceeded(
-        totalNutrition.calories,
-        dailyGoal
-    );
+    function handleEditFood(food) {
+        Alert.alert(
+            'Edit food',
+            food.name
+        );
+    }
 
     return (
         <SafeAreaView
@@ -70,76 +75,33 @@ export default function DiaryBtnScreen() {
                     styles={styles}
                 />
 
-                <View style={styles.summaryCard}>
-                    <Text style={styles.summaryTitle}>
-                        Daily calories
-                    </Text>
-
-                    <Text style={styles.summaryValue}>
-                        {Math.round(totalNutrition.calories)} kcal
-                    </Text>
-
-                    <Text style={styles.summaryLabel}>
-                        Daily goal: {dailyGoal} kcal
-                    </Text>
-
-                    <Text style={styles.summaryLabel}>
-                        {exceeded > 0
-                            ? `Above goal: ${Math.round(exceeded)} kcal`
-                            : `Remaining: ${Math.round(remaining)} kcal`}
-                    </Text>
-                </View>
+                <CaloriesSummary
+                    nutrition={totalNutrition}
+                    dailyGoal={dailyGoal}
+                    colors={colors}
+                    styles={styles}
+                />
 
                 <Text style={styles.sectionTitle}>
                     Meals
                 </Text>
 
                 <View style={styles.mealList}>
-                    {MEAL_TYPES.map(meal => {
-                        const mealEntries = dailyEntries.filter(
-                            entry => entry.mealType === meal.id
-                        );
-
-                        const nutrition =
-                            calculateTotalNutrition(mealEntries);
-
-                        const mealGoal = calculateMealGoal(
-                            dailyGoal,
-                            meal.percentage
-                        );
-
-                        const MealIcon = meal.icon;
-
-                        return (
-                            <View
-                                key={meal.id}
-                                style={styles.card}
-                            >
-                                <View style={styles.header}>
-                                    <View style={styles.iconButton}>
-                                        <MealIcon
-                                            size={22}
-                                            color={colors.primary}
-                                        />
-                                    </View>
-
-                                    <Text style={styles.mealTitle}>
-                                        {meal.title}
-                                    </Text>
-
-                                    <Text style={styles.secondaryText}>
-                                        {Math.round(nutrition.calories)}
-                                        {' / '}
-                                        {Math.round(mealGoal)} kcal
-                                    </Text>
-                                </View>
-
-                                <Text style={styles.secondaryText}>
-                                    {mealEntries.length} food items
-                                </Text>
-                            </View>
-                        );
-                    })}
+                    {MEAL_TYPES.map(meal => (
+                        <MealSection
+                            key={meal.id}
+                            meal={meal}
+                            entries={dailyEntries.filter(
+                                entry => entry.mealType === meal.id
+                            )}
+                            dailyGoal={dailyGoal}
+                            colors={colors}
+                            styles={styles}
+                            onAdd={handleAddFood}
+                            onEdit={handleEditFood}
+                            onDelete={deleteFood}
+                        />
+                    ))}
                 </View>
             </ScrollView>
         </SafeAreaView>
