@@ -1,12 +1,12 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import BottomTabBar from './BottomTabBar';
-
-import DiaryScreen from '../screens/DiaryScreen';
+import HomeScreen from '../screens/DiaryScreen';
 import CalendarScreen from '../screens/calendar/CalendarScreen';
-import DailyRecordsScreen from '../screens/diary/DailyRecordsScreen';
+import DiaryBtnScreen from '../screens/diary/DiaryBtnScreen';
 import RecipesScreen from '../screens/recipes/RecipesScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
+
+import BottomTabBar from './BottomTabBar';
 
 const Tab = createBottomTabNavigator();
 
@@ -14,14 +14,12 @@ export default function TabNavigator() {
     return (
         <Tab.Navigator
             initialRouteName="Home"
-            screenOptions={{
-                headerShown: false,
-            }}
+            screenOptions={{ headerShown: false }}
             tabBar={props => <BottomTabBar {...props} />}
         >
             <Tab.Screen
                 name="Home"
-                component={DiaryScreen}
+                component={HomeScreen}
             />
 
             <Tab.Screen
@@ -31,7 +29,7 @@ export default function TabNavigator() {
 
             <Tab.Screen
                 name="Diary"
-                component={DailyRecordsScreen}
+                component={DiaryBtnScreen}
             />
 
             <Tab.Screen

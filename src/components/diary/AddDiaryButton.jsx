@@ -18,7 +18,7 @@ export default function AddDiaryButton({ onPress }) {
         >
             <View style={styles.iconContainer}>
                 <Plus
-                    size={28}
+                    size={20}
                     color={colors.buttonText}
                 />
             </View>
@@ -29,12 +29,12 @@ export default function AddDiaryButton({ onPress }) {
                 </Text>
 
                 <Text style={styles.buttonSubtitle}>
-                    Log your food and drinks
+                    Log your meals
                 </Text>
             </View>
 
             <ChevronRight
-                size={24}
+                size={18}
                 color={colors.buttonText}
             />
         </TouchableOpacity>

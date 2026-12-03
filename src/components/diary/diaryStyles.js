@@ -1,3 +1,4 @@
+
 import { StyleSheet } from 'react-native';
 
 export function createDiaryStyles(colors) {
@@ -10,16 +11,16 @@ export function createDiaryStyles(colors) {
             marginBottom: 24,
             padding: 16,
             borderRadius: 24,
-            gap: 14,
+            gap: 12,
         },
 
         iconContainer: {
-            width: 46,
-            height: 46,
-            borderRadius: 23,
-            backgroundColor: `${colors.buttonText}30`,
-            justifyContent: 'center',
+            width: 48,
+            height: 48,
+            borderRadius: 24,
+            backgroundColor: colors.primaryDark,
             alignItems: 'center',
+            justifyContent: 'center',
         },
 
         textContainer: {
@@ -27,14 +28,15 @@ export function createDiaryStyles(colors) {
         },
 
         buttonTitle: {
-            fontSize: 18,
-            fontWeight: '700',
+            fontSize: 17,
+            fontWeight: '600',
             color: colors.buttonText,
         },
 
         buttonSubtitle: {
-            fontSize: 13,
+            fontSize: 12,
             color: colors.buttonText,
+            opacity: 0.8,
             marginTop: 4,
         },
     });
