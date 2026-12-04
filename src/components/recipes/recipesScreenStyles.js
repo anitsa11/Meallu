@@ -3,6 +3,8 @@ import { StyleSheet } from 'react-native';
 export function createRecipesScreenStyles(colors) {
     return StyleSheet.create({
 
+        // Main screen
+
         container: {
             flex: 1,
             backgroundColor: colors.background,

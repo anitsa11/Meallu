@@ -1,5 +1,11 @@
-import { View, Text, FlatList, TouchableOpacity } from 'react-native';
+import {
+    View,
+    Text,
+    FlatList,
+    TouchableOpacity,
+} from 'react-native';
 
+import { useNavigation } from '@react-navigation/native';
 import { ChevronRight } from 'lucide-react-native';
 
 import { useTheme } from '../../theme/ThemeContext';
@@ -12,8 +18,18 @@ export default function RecommendedRecipes({
     onRecipePress,
     onFavoritePress,
 }) {
+    const navigation = useNavigation();
+
     const { colors } = useTheme();
     const styles = createRecipeStyles(colors);
+
+    function handleSeeAll() {
+        if (onSeeAll) {
+            onSeeAll();
+        } else {
+            navigation.navigate('Recipes');
+        }
+    }
 
     return (
         <View style={styles.section}>
@@ -32,7 +48,8 @@ export default function RecommendedRecipes({
 
                 <TouchableOpacity
                     style={styles.seeAllButton}
-                    onPress={onSeeAll}
+                    onPress={handleSeeAll}
+                    activeOpacity={0.7}
                 >
                     <Text style={styles.seeAllText}>
                         See all
@@ -51,7 +68,7 @@ export default function RecommendedRecipes({
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.list}
-                keyExtractor={item => String(item.id)}
+                keyExtractor={(item) => String(item.id)}
                 renderItem={({ item }) => (
                     <RecipeCard
                         title={item.title}

@@ -2,20 +2,21 @@ import { StyleSheet } from 'react-native';
 
 export function createRecipeStyles(colors) {
     return StyleSheet.create({
+
         section: {
             marginBottom: 24,
+            gap: 14,
         },
 
         header: {
             flexDirection: 'row',
-            justifyContent: 'space-between',
             alignItems: 'center',
-            marginHorizontal: 20,
-            marginBottom: 16,
+            justifyContent: 'space-between',
+            paddingHorizontal: 20,
         },
 
         sectionTitle: {
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: '700',
             color: colors.text,
         },
@@ -43,51 +44,66 @@ export function createRecipeStyles(colors) {
             gap: 12,
         },
 
+        // Recipe card
+
         card: {
-            width: 180,
+            width: 170,
             backgroundColor: colors.surface,
-            borderRadius: 20,
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: colors.border,
             overflow: 'hidden',
+        },
+
+        imageContainer: {
+            position: 'relative',
         },
 
         image: {
             width: '100%',
-            height: 135,
+            height: 110,
+            resizeMode: 'cover',
             backgroundColor: colors.primaryLight,
         },
 
-        imagePlaceholder: {
+        favoriteButton: {
+            position: 'absolute',
+            top: 8,
+            right: 8,
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            backgroundColor: colors.surface,
+            alignItems: 'center',
             justifyContent: 'center',
-            alignItems: 'center',
         },
 
-        cardContent: {
+        content: {
             padding: 12,
-            gap: 10,
-        },
-
-        cardHeader: {
-            flexDirection: 'row',
-            alignItems: 'center',
             gap: 6,
         },
 
-        recipeTitle: {
-            flex: 1,
+        title: {
             fontSize: 15,
             fontWeight: '600',
             color: colors.text,
         },
 
-        timeContainer: {
+        durationContainer: {
             flexDirection: 'row',
             alignItems: 'center',
             gap: 5,
         },
 
-        timeText: {
+        duration: {
             fontSize: 12,
             color: colors.textSecondary,
         },
+
+        durationText: {
+            fontSize: 12,
+            color: colors.textSecondary,
+        },
+
     });
 }
