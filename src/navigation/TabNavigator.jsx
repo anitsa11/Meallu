@@ -4,7 +4,7 @@ import HomeScreen from '../screens/DiaryScreen';
 import CalendarScreen from '../screens/calendar/CalendarScreen';
 import DiaryBtnScreen from '../screens/diary/DiaryBtnScreen';
 import RecipesScreen from '../screens/recipes/RecipesScreen';
-import ProfileScreen from '../screens/profile/ProfileScreen';
+import ProfileNavigator from './ProfileNavigator';
 
 import BottomTabBar from './BottomTabBar';
 
@@ -39,7 +39,7 @@ export default function TabNavigator() {
 
             <Tab.Screen
                 name="Profile"
-                component={ProfileScreen}
+                component={ProfileNavigator}
             />
         </Tab.Navigator>
     );
