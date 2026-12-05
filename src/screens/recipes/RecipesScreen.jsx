@@ -4,14 +4,18 @@ import {
     View,
     Text,
     ScrollView,
-    Alert,
     TouchableOpacity,
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 
+// Context
+
 import { useTheme } from '../../theme/ThemeContext';
+import { useRecipes } from '../../context/RecipesContext';
+
+// Styles
 
 import { createRecipesScreenStyles } from '../../components/recipes/recipesScreenStyles';
 import { createCatalogStyles } from './catalog/catalogStyles';
@@ -33,11 +37,14 @@ import RecipeGrid from './catalog/RecipeGrid';
 import { RECIPES } from './recipesData';
 import { RECIPE_CATEGORIES } from './recipeCategories';
 
-export default function RecipesScreen() {
+export default function RecipesScreen({ navigation }) {
     const { colors } = useTheme();
+    const { toggleFavorite } = useRecipes();
 
     const styles = createRecipesScreenStyles(colors);
     const catalogStyles = createCatalogStyles(colors);
+
+    // State
 
     const [search, setSearch] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('all');
@@ -69,6 +76,8 @@ export default function RecipesScreen() {
         return matchesCategory && matchesSearch;
     });
 
+    // Catalog visibility
+
     const isCatalogVisible =
         showAll ||
         selectedCategory !== 'all' ||
@@ -78,33 +87,34 @@ export default function RecipesScreen() {
         (category) => category.id === selectedCategory
     );
 
-    // Actions
+    // Open favorite recipes
 
     function handleFavorites() {
-        Alert.alert(
-            'Favorite recipes',
-            'Coming soon'
-        );
+        navigation.navigate('FavoriteRecipes');
     }
+
+    // Open recipe details
 
     function handleRecipePress(recipe) {
-        Alert.alert(
-            recipe.title,
-            recipe.description
-        );
+        navigation.navigate('RecipeDetails', {
+            recipeId: recipe.id,
+        });
     }
 
+    // Add or remove favorite recipe
+
     function handleFavorite(recipe) {
-        Alert.alert(
-            'Favorite recipes',
-            'Coming soon'
-        );
+        toggleFavorite(recipe.id);
     }
+
+    // Change category
 
     function handleCategoryChange(categoryId) {
         setSelectedCategory(categoryId);
         setShowAll(false);
     }
+
+    // Return to recipes overview
 
     function handleBackToOverview() {
         setShowAll(false);
@@ -123,11 +133,15 @@ export default function RecipesScreen() {
                 keyboardShouldPersistTaps="handled"
             >
 
+                {/* Header */}
+
                 <RecipesHeader
                     colors={colors}
                     styles={styles}
                     onFavorites={handleFavorites}
                 />
+
+                {/* Search */}
 
                 <RecipeSearch
                     value={search}
@@ -136,12 +150,16 @@ export default function RecipesScreen() {
                     styles={styles}
                 />
 
+                {/* Categories */}
+
                 <RecipeCategories
                     selectedCategory={selectedCategory}
                     onSelectCategory={handleCategoryChange}
                     colors={colors}
                     styles={styles}
                 />
+
+                {/* Full catalog or overview */}
 
                 {isCatalogVisible ? (
                     <View style={catalogStyles.recipeSection}>
@@ -158,6 +176,7 @@ export default function RecipesScreen() {
                             <Text style={catalogStyles.seeAllText}>
                                 Back to overview
                             </Text>
+
                         </TouchableOpacity>
 
                         <View style={catalogStyles.recipeSectionHeader}>
@@ -187,6 +206,9 @@ export default function RecipesScreen() {
                     </View>
                 ) : (
                     <>
+
+                        {/* Recipe of the day */}
+
                         <FeaturedRecipe
                             recipe={featuredRecipe}
                             colors={colors}
@@ -194,6 +216,8 @@ export default function RecipesScreen() {
                             onPress={handleRecipePress}
                             onFavorite={handleFavorite}
                         />
+
+                        {/* Popular recipes */}
 
                         <PopularRecipes
                             recipes={popularRecipes}
@@ -203,6 +227,7 @@ export default function RecipesScreen() {
                             onPress={handleRecipePress}
                             onFavorite={handleFavorite}
                         />
+
                     </>
                 )}
 

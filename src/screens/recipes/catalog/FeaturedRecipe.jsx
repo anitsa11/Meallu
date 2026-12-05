@@ -12,14 +12,21 @@ import {
     Utensils,
 } from 'lucide-react-native';
 
+import { useRecipes } from '../../../context/RecipesContext';
+
 export default function FeaturedRecipe({
     recipe,
     colors,
     styles,
     onPress,
-    onFavorite,
 }) {
-    if (!recipe) return null;
+    const { isFavorite, toggleFavorite } = useRecipes();
+
+    if (!recipe) {
+        return null;
+    }
+
+    const saved = isFavorite(recipe.id);
 
     return (
         <View style={styles.recipeSection}>
@@ -68,11 +75,22 @@ export default function FeaturedRecipe({
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                            onPress={() => onFavorite(recipe)}
+                            onPress={() => toggleFavorite(recipe.id)}
+                            activeOpacity={0.7}
+                            accessibilityLabel={
+                                saved
+                                    ? 'Remove from favorites'
+                                    : 'Add to favorites'
+                            }
                         >
                             <Heart
                                 size={22}
                                 color={colors.primary}
+                                fill={
+                                    saved
+                                        ? colors.primary
+                                        : 'none'
+                                }
                             />
                         </TouchableOpacity>
 

@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeScreen from '../screens/DiaryScreen';
 import CalendarScreen from '../screens/calendar/CalendarScreen';
 import DiaryBtnScreen from '../screens/diary/DiaryBtnScreen';
-import RecipesScreen from '../screens/recipes/RecipesScreen';
+import RecipesNavigator from './RecipesNavigator';
 import ProfileNavigator from './ProfileNavigator';
 
 import BottomTabBar from './BottomTabBar';
@@ -34,7 +34,7 @@ export default function TabNavigator() {
 
             <Tab.Screen
                 name="Recipes"
-                component={RecipesScreen}
+                component={RecipesNavigator}
             />
 
             <Tab.Screen

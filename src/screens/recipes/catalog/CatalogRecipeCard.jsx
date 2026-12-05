@@ -12,13 +12,18 @@ import {
     Utensils,
 } from 'lucide-react-native';
 
+import { useRecipes } from '../../../context/RecipesContext';
+
 export default function CatalogRecipeCard({
     recipe,
     colors,
     styles,
     onPress,
-    onFavorite,
 }) {
+    const { isFavorite, toggleFavorite } = useRecipes();
+
+    const saved = isFavorite(recipe.id);
+
     return (
         <View style={styles.recipeCard}>
 
@@ -63,11 +68,22 @@ export default function CatalogRecipeCard({
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                        onPress={() => onFavorite(recipe)}
+                        onPress={() => toggleFavorite(recipe.id)}
+                        activeOpacity={0.7}
+                        accessibilityLabel={
+                            saved
+                                ? 'Remove from favorites'
+                                : 'Add to favorites'
+                        }
                     >
                         <Heart
                             size={18}
                             color={colors.primary}
+                            fill={
+                                saved
+                                    ? colors.primary
+                                    : 'none'
+                            }
                         />
                     </TouchableOpacity>
 
@@ -76,6 +92,7 @@ export default function CatalogRecipeCard({
                 <View style={styles.recipeMeta}>
 
                     <View style={styles.recipeMetaItem}>
+
                         <Flame
                             size={14}
                             color={colors.primary}
@@ -84,9 +101,11 @@ export default function CatalogRecipeCard({
                         <Text style={styles.catalogMetaText}>
                             {recipe.calories} kcal
                         </Text>
+
                     </View>
 
                     <View style={styles.recipeMetaItem}>
+
                         <Clock
                             size={14}
                             color={colors.primary}
@@ -95,6 +114,7 @@ export default function CatalogRecipeCard({
                         <Text style={styles.catalogMetaText}>
                             {recipe.time} min
                         </Text>
+
                     </View>
 
                 </View>

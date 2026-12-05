@@ -13,7 +13,24 @@ export const RECIPES = [
         featured: true,
         popular: false,
         image: null,
+
+        ingredients: [
+            { name: 'Chicken breast', amount: 120, unit: 'g' },
+            { name: 'Quinoa', amount: 50, unit: 'g' },
+            { name: 'Avocado', amount: 50, unit: 'g' },
+            { name: 'Cherry tomatoes', amount: 80, unit: 'g' },
+            { name: 'Olive oil', amount: 5, unit: 'g' },
+        ],
+
+        instructions: [
+            'Cook the quinoa according to the package instructions.',
+            'Season the chicken breast and grill until fully cooked.',
+            'Slice the avocado and cherry tomatoes.',
+            'Combine all ingredients in a bowl.',
+            'Drizzle with olive oil and serve.',
+        ],
     },
+
     {
         id: 'recipe-002',
         title: 'Avocado Toast',
@@ -28,7 +45,23 @@ export const RECIPES = [
         featured: false,
         popular: true,
         image: null,
+
+        ingredients: [
+            { name: 'Whole grain bread', amount: 2, unit: 'slices' },
+            { name: 'Avocado', amount: 70, unit: 'g' },
+            { name: 'Egg', amount: 1, unit: 'pc' },
+            { name: 'Lemon juice', amount: 5, unit: 'ml' },
+        ],
+
+        instructions: [
+            'Toast the bread until golden and crispy.',
+            'Mash the avocado with lemon juice.',
+            'Cook the egg to your preference.',
+            'Spread the avocado over the toast.',
+            'Place the egg on top and serve.',
+        ],
     },
+
     {
         id: 'recipe-003',
         title: 'Berry Smoothie',
@@ -43,7 +76,22 @@ export const RECIPES = [
         featured: false,
         popular: true,
         image: null,
+
+        ingredients: [
+            { name: 'Banana', amount: 100, unit: 'g' },
+            { name: 'Blueberries', amount: 50, unit: 'g' },
+            { name: 'Strawberries', amount: 50, unit: 'g' },
+            { name: 'Milk', amount: 150, unit: 'ml' },
+        ],
+
+        instructions: [
+            'Wash the berries and peel the banana.',
+            'Place all ingredients in a blender.',
+            'Blend until smooth and creamy.',
+            'Pour into a glass and serve.',
+        ],
     },
+
     {
         id: 'recipe-004',
         title: 'Avocado Salad',
@@ -58,7 +106,24 @@ export const RECIPES = [
         featured: false,
         popular: true,
         image: null,
+
+        ingredients: [
+            { name: 'Avocado', amount: 70, unit: 'g' },
+            { name: 'Cooked chickpeas', amount: 80, unit: 'g' },
+            { name: 'Cucumber', amount: 100, unit: 'g' },
+            { name: 'Cherry tomatoes', amount: 80, unit: 'g' },
+            { name: 'Olive oil', amount: 5, unit: 'g' },
+        ],
+
+        instructions: [
+            'Wash and chop the vegetables.',
+            'Slice the avocado into small pieces.',
+            'Add the chickpeas to a large bowl.',
+            'Combine all ingredients.',
+            'Drizzle with olive oil and mix gently.',
+        ],
     },
+
     {
         id: 'recipe-005',
         title: 'Oat Pancakes',
@@ -73,7 +138,24 @@ export const RECIPES = [
         featured: false,
         popular: true,
         image: null,
+
+        ingredients: [
+            { name: 'Oats', amount: 50, unit: 'g' },
+            { name: 'Egg', amount: 1, unit: 'pc' },
+            { name: 'Milk', amount: 80, unit: 'ml' },
+            { name: 'Blueberries', amount: 50, unit: 'g' },
+            { name: 'Baking powder', amount: 3, unit: 'g' },
+        ],
+
+        instructions: [
+            'Blend the oats into a fine flour.',
+            'Mix the oats, egg, milk and baking powder.',
+            'Heat a non-stick pan.',
+            'Cook the pancakes on both sides until golden.',
+            'Serve with fresh blueberries.',
+        ],
     },
+
     {
         id: 'recipe-006',
         title: 'Tomato Soup',
@@ -88,7 +170,26 @@ export const RECIPES = [
         featured: false,
         popular: true,
         image: null,
+
+        ingredients: [
+            { name: 'Tomatoes', amount: 250, unit: 'g' },
+            { name: 'Onion', amount: 50, unit: 'g' },
+            { name: 'Garlic', amount: 1, unit: 'clove' },
+            { name: 'Olive oil', amount: 8, unit: 'g' },
+            { name: 'Vegetable stock', amount: 150, unit: 'ml' },
+            { name: 'Fresh basil', amount: 5, unit: 'g' },
+        ],
+
+        instructions: [
+            'Chop the tomatoes, onion and garlic.',
+            'Heat the olive oil in a saucepan.',
+            'Cook the onion and garlic until soft.',
+            'Add the tomatoes and vegetable stock.',
+            'Simmer for 15 minutes.',
+            'Blend until smooth and garnish with basil.',
+        ],
     },
+
     {
         id: 'recipe-007',
         title: 'Chicken Wrap',
@@ -103,5 +204,22 @@ export const RECIPES = [
         featured: false,
         popular: true,
         image: null,
+
+        ingredients: [
+            { name: 'Whole grain tortilla', amount: 1, unit: 'pc' },
+            { name: 'Chicken breast', amount: 100, unit: 'g' },
+            { name: 'Lettuce', amount: 30, unit: 'g' },
+            { name: 'Tomato', amount: 50, unit: 'g' },
+            { name: 'Greek yogurt', amount: 30, unit: 'g' },
+        ],
+
+        instructions: [
+            'Season and cook the chicken breast thoroughly.',
+            'Slice the chicken into strips.',
+            'Wash and chop the vegetables.',
+            'Spread the yogurt over the tortilla.',
+            'Add the chicken and vegetables.',
+            'Roll the tortilla tightly and serve.',
+        ],
     },
 ];
