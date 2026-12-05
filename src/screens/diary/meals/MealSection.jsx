@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 
@@ -46,8 +45,15 @@ export default function MealSection({
 
     return (
         <View style={styles.mealCard}>
+
             <View style={styles.mealHeader}>
-                <View style={styles.mealIconContainer}>
+
+                <View style={[
+                    styles.mealIconContainer,
+                    {
+                        backgroundColor: colors.accent,
+                    },
+                ]}>
                     <Icon
                         size={24}
                         color={mealColors[meal.id]}
@@ -75,6 +81,7 @@ export default function MealSection({
                         color={colors.buttonText}
                     />
                 </TouchableOpacity>
+
             </View>
 
             <MealProgress
@@ -128,6 +135,7 @@ export default function MealSection({
                     )}
                 </View>
             )}
+
         </View>
     );
 }

@@ -1,4 +1,3 @@
-
 import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 
 export default function CircularProgress({
@@ -26,13 +25,17 @@ export default function CircularProgress({
         ? colors.error
         : colors.primary;
 
+    const percentageColor = progress === 0
+        ? colors.accent
+        : progressColor;
+
     return (
         <Svg width={size} height={size}>
             <Circle
                 cx={center}
                 cy={center}
                 r={radius}
-                stroke={colors.primaryLight}
+                stroke={colors.accent}
                 strokeWidth={strokeWidth}
                 fill="none"
             />
@@ -90,7 +93,7 @@ export default function CircularProgress({
                 y={117}
                 fontSize={14}
                 fontWeight="600"
-                fill={progressColor}
+                fill={percentageColor}
                 textAnchor="middle"
             >
                 {Math.round(percentage)}%

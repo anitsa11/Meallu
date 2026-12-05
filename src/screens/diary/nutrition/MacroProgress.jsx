@@ -38,7 +38,12 @@ export default function MacroProgress({
 
             </View>
 
-            <View style={styles.macroTrack}>
+            <View style={[
+                styles.macroTrack,
+                {
+                    backgroundColor: colors.accent,
+                },
+            ]}>
 
                 {hasValue && (
                     <View

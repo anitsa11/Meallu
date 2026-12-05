@@ -1,90 +1,94 @@
-// export const lightTheme = {
-//   primary: '#88465B',
-//   primaryLight: '#FFDCC7',
-//   primaryDark: '#663347',
-//   accent: '#D995A8',
+// LIGHT THEME — Raspberry & Peach
 
-// background: '#fce7dc',
-// surface: '#ffe2d2',
-
-//   text: '#432C38',
-//   textSecondary: '#806674',
-//   buttonText: '#FFFFFF',
-
-//   border: '#EEDDE1',
-
-//   success: '#39834F',
-//   error: '#C43845',
-//   warning: '#D99A36',
-
-//   calendarDay: '#F5DCE1',
-//   calendarAccent: '#88465B',
-// };
 export const lightTheme = {
-  primary: '#88465B',
-  primaryLight: '#FFDCC7',
-  primaryDark: '#663347',
-  accent: '#E9AC8D',
+    primary: '#B52655',
+    primaryLight: '#FFDFCC',
+    primaryDark: '#86183D',
 
-  background: '#FCE7DC',
-  surface: '#FFE2D2',
+    accent: '#FFAA79',
 
-  text: '#432C38',
-  textSecondary: '#806674',
-  buttonText: '#FFFFFF',
+    background: '#FFFBF8',
+    surface: '#FFF0E7',
 
-  border: '#EED0BF',
+    text: '#39232E',
+    textSecondary: '#806572',
+    buttonText: '#FFFFFF',
 
-  success: '#39834F',
-  error: '#C43845',
-  warning: '#D99A36',
+    border: '#F2D9CB',
 
-  calendarDay: '#FAD4BE',
-  calendarAccent: '#88465B',
+    success: '#38845B',
+    error: '#C83232',
+    warning: '#B77917',
+
+    calendarDay: '#FFDFCC',
+    calendarAccent: '#B52655',
+
+    progressTrack: '#F1C5B2',
+
+    mealIconBackground: '#FFDFCC',
+    mealIconColor: '#B52655',
 };
+
+
+// MEDIUM THEME — Fresh Green
 
 export const mediumTheme = {
-  primary: '#287D4F',
-  primaryLight: '#DDF2C6',
-  primaryDark: '#1C5C39',
-  accent: '#A8D96D',
+    primary: '#287D4F',
+    primaryLight: '#DDF2C6',
+    primaryDark: '#1C5C39',
 
-  background: '#E8F0E5',
-  surface: '#F8FCF6',
+    accent: '#75bb7c',
 
-  text: '#192D23',
-  textSecondary: '#63776A',
-  buttonText: '#FFFFFF',
+    background: '#E8F0E5',
+    surface: '#F8FCF6',
 
-  border: '#CFDFCC',
+    text: '#192D23',
+    textSecondary: '#63776A',
+    buttonText: '#FFFFFF',
 
-  success: '#287D4F',
-  error: '#C43845',
-  warning: '#D99A36',
+    border: '#CFDFCC',
 
-  calendarDay: '#EDF4E8',
-  calendarAccent: '#1C5C39',
+    success: '#287D4F',
+    error: '#C43845',
+    warning: '#D99A36',
+
+    calendarDay: '#EDF4E8',
+    calendarAccent: '#1C5C39',
+
+    progressTrack: '#BBD5B7',
+
+    mealIconBackground: '#DDF2C6',
+    mealIconColor: '#287D4F',
 };
 
+
+// DARK THEME — Ocean Blue
+
 export const darkTheme = {
-  primary: '#39BCE0',
-  primaryLight: '#1B3C4F',
-  primaryDark: '#218DAA',
-  accent: '#99E4F2',
+    primary: '#39BCE0',
+    primaryLight: '#1B3C4F',
+    primaryDark: '#218DAA',
 
-  background: '#0C1922',
-  surface: '#152A38',
+    accent: '#5aaaca',
 
-  text: '#EFF9FC',
-  textSecondary: '#A0B7C5',
-  buttonText: '#0C1922',
+    background: '#0C1922',
+    surface: '#152A38',
 
-  border: '#294252',
+    text: '#EFF9FC',
+    textSecondary: '#A0B7C5',
+    buttonText: '#0C1922',
 
-  success: '#6DD6A0',
-  error: '#FF7B85',
-  warning: '#F5C76B',
+    border: '#294252',
 
-  calendarDay: '#192F3D',
-  calendarAccent: '#39BCE0',
+    success: '#65D6A0',
+    error: '#F17D89',
+    warning: '#F2BD65',
+
+    calendarDay: '#192F3D',
+    calendarAccent: '#39BCE0',
+
+    progressTrack: '#345466',
+
+    mealIconBackground: '#1B3C4F',
+    mealIconColor: '#39BCE0',
 };

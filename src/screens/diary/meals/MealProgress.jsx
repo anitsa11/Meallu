@@ -1,4 +1,3 @@
-
 import { View } from 'react-native';
 
 export default function MealProgress({
@@ -16,7 +15,13 @@ export default function MealProgress({
         (Math.max(consumed - goal, 0) / total) * 100;
 
     return (
-        <View style={styles.mealProgressTrack}>
+        <View style={[
+            styles.mealProgressTrack,
+            {
+                backgroundColor: colors.accent,
+            },
+        ]}>
+
             <View
                 style={[
                     styles.mealProgressFill,
@@ -38,6 +43,7 @@ export default function MealProgress({
                     ]}
                 />
             )}
+
         </View>
     );
 }
