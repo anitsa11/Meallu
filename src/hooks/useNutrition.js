@@ -1,7 +1,26 @@
+// Context
+
 import { useCalendarContext } from '../context/CalendarContext';
+import { useDiary } from '../screens/diary/DiaryContext';
+
+// Calculations
+
+import {
+    calculateTotalNutrition,
+    calculateRemaining,
+    calculateProgress,
+    calculateExceeded,
+} from '../screens/diary/diaryCalculations';
 
 export function useNutrition() {
     const { selectedDate } = useCalendarContext();
+
+    const {
+        dailyGoal,
+        getEntriesByDate,
+    } = useDiary();
+
+    // Selected date
 
     const year = selectedDate.getFullYear();
 
@@ -15,12 +34,40 @@ export function useNutrition() {
 
     const dateKey = `${year}-${month}-${day}`;
 
+    // Daily entries
+
+    const entries = getEntriesByDate(dateKey);
+
+    // Daily nutrition
+
+    const nutrition = calculateTotalNutrition(entries);
+
     return {
         selectedDate,
         dateKey,
-        calories: null,
-        protein: null,
-        carbs: null,
-        fats: null,
+        entries,
+        dailyGoal,
+
+        calories: nutrition.calories,
+        protein: nutrition.protein,
+        carbs: nutrition.carbs,
+        fats: nutrition.fats,
+
+        hasMissingNutrition: nutrition.hasMissingNutrition,
+
+        remaining: calculateRemaining(
+            nutrition.calories,
+            dailyGoal
+        ),
+
+        progress: calculateProgress(
+            nutrition.calories,
+            dailyGoal
+        ),
+
+        exceeded: calculateExceeded(
+            nutrition.calories,
+            dailyGoal
+        ),
     };
 }

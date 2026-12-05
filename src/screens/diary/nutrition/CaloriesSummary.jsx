@@ -1,5 +1,6 @@
-
 import { View, Text } from 'react-native';
+
+// Components
 
 import CircularProgress from './CircularProgress';
 import MacroProgress from './MacroProgress';
@@ -10,6 +11,8 @@ export default function CaloriesSummary({
     colors,
     styles,
 }) {
+    // Calories
+
     const remaining = Math.max(
         dailyGoal - nutrition.calories, 0
     );
@@ -18,13 +21,20 @@ export default function CaloriesSummary({
         nutrition.calories - dailyGoal, 0
     );
 
+    // Nutrition availability
+
+    const hasMissingNutrition =
+        nutrition.hasMissingNutrition;
+
     return (
         <View style={styles.caloriesCard}>
+
             <Text style={styles.sectionTitle}>
                 Daily nutrition
             </Text>
 
             <View style={styles.caloriesRow}>
+
                 <CircularProgress
                     consumed={nutrition.calories}
                     goal={dailyGoal}
@@ -32,6 +42,7 @@ export default function CaloriesSummary({
                 />
 
                 <View style={styles.caloriesDetails}>
+
                     <Text style={styles.caloriesLabel}>
                         Daily goal
                     </Text>
@@ -43,7 +54,9 @@ export default function CaloriesSummary({
                     <View style={styles.separator} />
 
                     <Text style={styles.caloriesLabel}>
-                        {exceeded > 0 ? 'Above goal' : 'Remaining'}
+                        {exceeded > 0
+                            ? 'Above goal'
+                            : 'Remaining'}
                     </Text>
 
                     <Text style={[
@@ -51,19 +64,27 @@ export default function CaloriesSummary({
                         {
                             color: exceeded > 0
                                 ? colors.error
-                                : colors.primary
-                        }
+                                : colors.primary,
+                        },
                     ]}>
                         {Math.round(exceeded || remaining)} kcal
                     </Text>
+
                 </View>
+
             </View>
 
             <View style={styles.separator} />
 
+            {/* Macronutrients */}
+
             <MacroProgress
                 title="Protein"
-                consumed={nutrition.protein}
+                consumed={
+                    hasMissingNutrition
+                        ? null
+                        : nutrition.protein
+                }
                 goal={Math.round(dailyGoal * 0.20 / 4)}
                 color={colors.success}
                 colors={colors}
@@ -72,7 +93,11 @@ export default function CaloriesSummary({
 
             <MacroProgress
                 title="Carbs"
-                consumed={nutrition.carbs}
+                consumed={
+                    hasMissingNutrition
+                        ? null
+                        : nutrition.carbs
+                }
                 goal={Math.round(dailyGoal * 0.50 / 4)}
                 color={colors.warning}
                 colors={colors}
@@ -81,12 +106,23 @@ export default function CaloriesSummary({
 
             <MacroProgress
                 title="Fats"
-                consumed={nutrition.fats}
+                consumed={
+                    hasMissingNutrition
+                        ? null
+                        : nutrition.fats
+                }
                 goal={Math.round(dailyGoal * 0.30 / 9)}
                 color={colors.primary}
                 colors={colors}
                 styles={styles}
             />
+
+            {hasMissingNutrition && (
+                <Text style={styles.secondaryText}>
+                    Some nutritional values are unavailable.
+                </Text>
+            )}
+
         </View>
     );
 }

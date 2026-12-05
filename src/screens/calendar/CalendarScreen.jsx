@@ -1,22 +1,32 @@
+import { useState } from 'react';
 import { ScrollView, Text, View, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NotebookPen, ChevronRight } from 'lucide-react-native';
 
+// Context and hooks
+
 import { useTheme } from '../../theme/ThemeContext';
 import { useNutrition } from '../../hooks/useNutrition';
+
+// Styles
+
 import { createCalendarStyles } from '../../components/calendar/calendarStyles';
+
+// Components
 
 import MonthCalendar from '../../components/calendar/MonthCalendar';
 import NutritionSummary from '../../components/nutrition/NutritionSummary';
 import AddDiaryButton from '../../components/diary/AddDiaryButton';
+import AddFoodModal from '../diary/AddFoodModal';
 
 export default function CalendarScreen({ navigation }) {
     const { colors } = useTheme();
     const styles = createCalendarStyles(colors);
 
+    const [addFoodVisible, setAddFoodVisible] = useState(false);
+
     const {
         selectedDate,
-        dateKey,
         calories,
         protein,
         carbs,
@@ -29,12 +39,18 @@ export default function CalendarScreen({ navigation }) {
         month: 'long',
     });
 
+    // Handlers
+
     function handleOpenDiary() {
         navigation.navigate('Diary');
     }
 
     function handleAddDiary() {
-        console.log('Add to diary:', dateKey);
+        setAddFoodVisible(true);
+    }
+
+    function handleCloseModal() {
+        setAddFoodVisible(false);
     }
 
     return (
@@ -95,6 +111,14 @@ export default function CalendarScreen({ navigation }) {
                 <AddDiaryButton onPress={handleAddDiary} />
 
             </ScrollView>
+
+            <AddFoodModal
+                visible={addFoodVisible}
+                initialDate={selectedDate}
+                navigation={navigation}
+                onClose={handleCloseModal}
+            />
+
         </SafeAreaView>
     );
 }

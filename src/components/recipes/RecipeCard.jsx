@@ -1,13 +1,30 @@
-import { View, Text, Image, TouchableOpacity } from 'react-native';
-import { Heart, Clock, Utensils } from 'lucide-react-native';
+import {
+    View,
+    Text,
+    Image,
+    TouchableOpacity,
+} from 'react-native';
+
+import {
+    Heart,
+    Clock,
+    Utensils,
+    Flame,
+} from 'lucide-react-native';
+
+// Theme
 
 import { useTheme } from '../../theme/ThemeContext';
+
+// Styles
+
 import { createRecipeStyles } from './recipeStyles';
 
 export default function RecipeCard({
     title,
     imageUrl,
     duration,
+    calories,
     isFavorite = false,
     onPress,
     onFavoritePress,
@@ -17,6 +34,8 @@ export default function RecipeCard({
 
     return (
         <View style={styles.card}>
+
+            {/* Recipe image */}
 
             <TouchableOpacity
                 onPress={onPress}
@@ -42,6 +61,8 @@ export default function RecipeCard({
                     </View>
                 )}
             </TouchableOpacity>
+
+            {/* Recipe content */}
 
             <View style={styles.cardContent}>
 
@@ -77,15 +98,38 @@ export default function RecipeCard({
 
                 </View>
 
-                <View style={styles.timeContainer}>
-                    <Clock
-                        size={14}
-                        color={colors.textSecondary}
-                    />
+                {/* Time and calories */}
 
-                    <Text style={styles.timeText}>
-                        {duration} min
-                    </Text>
+                <View style={styles.recipeInfoRow}>
+
+                    <View style={styles.timeContainer}>
+
+                        <Clock
+                            size={14}
+                            color={colors.textSecondary}
+                        />
+
+                        <Text style={styles.timeText}>
+                            {duration} min
+                        </Text>
+
+                    </View>
+
+                    {calories != null && (
+                        <View style={styles.caloriesContainer}>
+
+                            <Flame
+                                size={14}
+                                color={colors.primary}
+                            />
+
+                            <Text style={styles.caloriesText}>
+                                {Math.round(calories)} kcal
+                            </Text>
+
+                        </View>
+                    )}
+
                 </View>
 
             </View>

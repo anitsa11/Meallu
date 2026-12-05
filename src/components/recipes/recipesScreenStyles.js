@@ -10,6 +10,22 @@ export function createRecipesScreenStyles(colors) {
             backgroundColor: colors.background,
         },
 
+        // Fixed content
+
+        fixedContent: {
+            paddingHorizontal: 20,
+            paddingTop: 10,
+            paddingBottom: 10,
+            gap: 20,
+            backgroundColor: colors.background,
+        },
+
+        // Scrollable content
+
+        scrollArea: {
+            flex: 1,
+        },
+
         content: {
             paddingHorizontal: 20,
             paddingTop: 10,

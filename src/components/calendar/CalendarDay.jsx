@@ -1,5 +1,11 @@
 import { View, Text, Pressable } from 'react-native';
+
+// Theme
+
 import { useTheme } from '../../theme/ThemeContext';
+
+// Styles
+
 import { createCalendarStyles } from './calendarStyles';
 
 export default function CalendarDay({
@@ -7,6 +13,8 @@ export default function CalendarDay({
     isSelected,
     onSelect,
     showDayName = true,
+    showMealIndicator = false,
+    hasMeals = false,
 }) {
     const { colors } = useTheme();
     const styles = createCalendarStyles(colors);
@@ -26,6 +34,9 @@ export default function CalendarDay({
             accessibilityLabel={date.toDateString()}
             accessibilityState={{ selected: isSelected }}
         >
+
+            {/* Day name */}
+
             {showDayName && (
                 <Text
                     style={[
@@ -37,6 +48,8 @@ export default function CalendarDay({
                 </Text>
             )}
 
+            {/* Day number */}
+
             <Text
                 style={[
                     styles.dayNumber,
@@ -46,12 +59,29 @@ export default function CalendarDay({
                 {date.getDate()}
             </Text>
 
-            <View
-                style={[
-                    styles.dot,
-                    isSelected && styles.selectedDot,
-                ]}
-            />
+            {/* Meal indicator */}
+
+            {showMealIndicator ? (
+                <View
+                    style={[
+                        styles.mealDot,
+
+                        !hasMeals && styles.hiddenMealDot,
+
+                        hasMeals &&
+                            isSelected &&
+                            styles.selectedMealDot,
+                    ]}
+                />
+            ) : (
+                <View
+                    style={[
+                        styles.dot,
+                        isSelected && styles.selectedDot,
+                    ]}
+                />
+            )}
+
         </Pressable>
     );
 }

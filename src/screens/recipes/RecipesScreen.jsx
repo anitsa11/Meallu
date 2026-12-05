@@ -37,7 +37,7 @@ import RecipeGrid from './catalog/RecipeGrid';
 
 import { RECIPE_CATEGORIES } from './recipeCategories';
 
-export default function RecipesScreen({ navigation }) {
+export default function RecipesScreen({ navigation, route }) {
     const { colors } = useTheme();
 
     const {
@@ -50,6 +50,20 @@ export default function RecipesScreen({ navigation }) {
 
     const styles = createRecipesScreenStyles(colors);
     const catalogStyles = createCatalogStyles(colors);
+
+    // Navigation params
+
+    const {
+        addToDiary = false,
+        selectedDate = null,
+        mealType = null,
+    } = route.params || {};
+
+    const diaryParams = {
+        addToDiary,
+        selectedDate,
+        mealType,
+    };
 
     // State
 
@@ -97,7 +111,9 @@ export default function RecipesScreen({ navigation }) {
     // Open favorite recipes
 
     function handleFavorites() {
-        navigation.navigate('FavoriteRecipes');
+        navigation.navigate('FavoriteRecipes', {
+            ...diaryParams,
+        });
     }
 
     // Open recipe details
@@ -105,6 +121,7 @@ export default function RecipesScreen({ navigation }) {
     function handleRecipePress(recipe) {
         navigation.navigate('RecipeDetails', {
             recipeId: recipe.id,
+            ...diaryParams,
         });
     }
 
@@ -134,11 +151,10 @@ export default function RecipesScreen({ navigation }) {
             style={styles.container}
             edges={['top', 'left', 'right']}
         >
-            <ScrollView
-                contentContainerStyle={styles.content}
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-            >
+
+            {/* Fixed content */}
+
+            <View style={styles.fixedContent}>
 
                 {/* Header */}
 
@@ -165,6 +181,17 @@ export default function RecipesScreen({ navigation }) {
                     colors={colors}
                     styles={styles}
                 />
+
+            </View>
+
+            {/* Scrollable content */}
+
+            <ScrollView
+                style={styles.scrollArea}
+                contentContainerStyle={styles.content}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+            >
 
                 {/* Loading */}
 
@@ -281,6 +308,7 @@ export default function RecipesScreen({ navigation }) {
                 )}
 
             </ScrollView>
+
         </SafeAreaView>
     );
 }

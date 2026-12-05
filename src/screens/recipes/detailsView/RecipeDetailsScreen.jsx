@@ -12,6 +12,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '../../../theme/ThemeContext';
 import { useRecipes } from '../../../context/RecipesContext';
+import { useCalendarContext } from '../../../context/CalendarContext';
+import { useDiary } from '../../diary/DiaryContext';
 
 // Styles
 
@@ -29,6 +31,7 @@ import RecipeNutrition from './RecipeNutrition';
 import RecipeIngredients from './RecipeIngredients';
 import RecipeInstructions from './RecipeInstructions';
 import AddRecipeButton from './AddRecipeButton';
+import AddRecipeModal from './AddRecipeModal';
 
 export default function RecipeDetailsScreen({
     navigation,
@@ -44,17 +47,43 @@ export default function RecipeDetailsScreen({
         toggleFavorite,
     } = useRecipes();
 
+    const {
+        selectedDate,
+        setSelectedDate,
+    } = useCalendarContext();
+
+    const { addFood } = useDiary();
+
     const styles = createRecipeDetailsStyles(colors);
+
+    // Navigation params
+
+    const {
+        recipeId,
+        addToDiary = false,
+        selectedDate: diaryDate,
+        mealType: diaryMealType,
+    } = route.params || {};
+
+    const initialDate = addToDiary && diaryDate
+        ? new Date(diaryDate)
+        : selectedDate;
+
+    const initialMealType = addToDiary && diaryMealType
+        ? diaryMealType
+        : 'lunch';
 
     // Recipe
 
     const recipe = recipes.find(
-        (item) => item.id === route.params?.recipeId
+        (item) => item.id === recipeId
     );
 
     // State
 
     const [servings, setServings] = useState(1);
+
+    const [modalVisible, setModalVisible] = useState(false);
 
     // Loading, error and missing recipe
 
@@ -105,15 +134,100 @@ export default function RecipeDetailsScreen({
         (item) => item.id === recipe.category
     );
 
+    // Favorites handler
+
     function handleFavorite() {
         toggleFavorite(recipe.id);
     }
 
+    // Modal handlers
+
     function handleAddToDiary() {
-        Alert.alert(
-            'Add to diary',
-            'This feature will be connected later.'
-        );
+        setModalVisible(true);
+    }
+
+    function handleCloseModal() {
+        setModalVisible(false);
+    }
+
+    // Date formatting
+
+    function formatDateKey(date) {
+        const year = date.getFullYear();
+
+        const month = String(
+            date.getMonth() + 1
+        ).padStart(2, '0');
+
+        const day = String(
+            date.getDate()
+        ).padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
+    }
+
+    // Add recipe to diary
+
+    function handleConfirmRecipe({
+        date,
+        mealType,
+        servings,
+    }) {
+        addFood({
+            type: 'recipe',
+
+            foodId: recipe.id,
+
+            date: formatDateKey(date),
+
+            mealType,
+
+            name: recipe.title,
+
+            image: recipe.image,
+
+            servings,
+
+            caloriesPerServing: recipe.calories,
+
+            proteinPerServing: recipe.protein ?? null,
+
+            carbsPerServing: recipe.carbs ?? null,
+
+            fatsPerServing: recipe.fats ?? null,
+        });
+
+        // Synchronize calendar and diary
+
+        setSelectedDate(date);
+
+        setModalVisible(false);
+
+        // Navigation after adding
+
+        if (addToDiary) {
+            navigation.reset({
+                index: 0,
+                routes: [
+                    {
+                        name: 'RecipesMain',
+                        params: {
+                            addToDiary: false,
+                            selectedDate: null,
+                            mealType: null,
+                        },
+                    },
+                ],
+            });
+
+            navigation.getParent()?.navigate('Diary');
+
+        } else {
+            Alert.alert(
+                'Recipe added',
+                `${recipe.title} has been added to your diary.`
+            );
+        }
     }
 
     return (
@@ -141,6 +255,7 @@ export default function RecipeDetailsScreen({
                     multiplier={multiplier}
                     colors={colors}
                     styles={styles}
+                    onAddToDiary={handleAddToDiary}
                 />
 
                 <RecipeNutrition
@@ -153,7 +268,7 @@ export default function RecipeDetailsScreen({
                 <RecipeIngredients
                     ingredients={recipe.ingredients}
                     servings={servings}
-                    multiplier={multiplier}
+                    multiplier={ingredientMultiplier}
                     onServingsChange={setServings}
                     colors={colors}
                     styles={styles}
@@ -171,6 +286,16 @@ export default function RecipeDetailsScreen({
                 />
 
             </ScrollView>
+
+            <AddRecipeModal
+                visible={modalVisible}
+                recipe={recipe}
+                initialServings={servings}
+                initialDate={initialDate}
+                initialMealType={initialMealType}
+                onClose={handleCloseModal}
+                onConfirm={handleConfirmRecipe}
+            />
 
         </SafeAreaView>
     );

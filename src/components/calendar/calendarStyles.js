@@ -161,6 +161,7 @@ export function createCalendarStyles(colors) {
             backgroundColor: colors.calendarDay,
             alignItems: 'center',
             justifyContent: 'center',
+            position: 'relative',
         },
 
         monthDayNumber: {
@@ -187,6 +188,30 @@ export function createCalendarStyles(colors) {
             backgroundColor: colors.primary,
             borderColor: colors.primary,
         },
+
+
+        // Meal indicators
+
+        mealDot: {
+            position: 'absolute',
+            bottom: 5,
+            width: 5,
+            height: 5,
+            borderRadius: 3,
+            backgroundColor: colors.primary,
+            alignSelf: 'center',
+        },
+
+        selectedMealDot: {
+            backgroundColor: colors.buttonText,
+        },
+
+        hiddenMealDot: {
+            opacity: 0,
+        },
+
+
+        // Monthly calendar buttons
 
         monthTodayButton: {
             flexDirection: 'row',

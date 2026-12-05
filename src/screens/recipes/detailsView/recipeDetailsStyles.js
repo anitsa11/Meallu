@@ -75,6 +75,58 @@ export function createRecipeDetailsStyles(colors) {
             color: colors.textSecondary,
         },
 
+        // Calories and quick add button
+
+        quickAddRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            backgroundColor: colors.surface,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: colors.border,
+            padding: 14,
+            marginTop: 6,
+            gap: 10,
+        },
+
+        quickCalories: {
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+        },
+
+        quickCaloriesValue: {
+            fontSize: 20,
+            fontWeight: '700',
+            color: colors.primary,
+        },
+
+        quickCaloriesLabel: {
+            fontSize: 11,
+            color: colors.textSecondary,
+            marginTop: 3,
+        },
+
+        quickAddButton: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: colors.primary,
+            borderRadius: 12,
+            minHeight: 44,
+            paddingHorizontal: 12,
+            paddingVertical: 10,
+            gap: 5,
+        },
+
+        quickAddButtonText: {
+            fontSize: 13,
+            fontWeight: '600',
+            color: colors.buttonText,
+        },
+
         // Quick information
 
         informationRow: {

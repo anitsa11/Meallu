@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { View, Text, TouchableOpacity, Alert } from 'react-native';
 
@@ -8,6 +7,8 @@ import {
     Pencil,
     Trash2,
 } from 'lucide-react-native';
+
+// Calculations
 
 import { calculateFoodNutrition } from '../diaryCalculations';
 
@@ -20,7 +21,23 @@ export default function MealItem({
 }) {
     const [menuVisible, setMenuVisible] = useState(false);
 
+    // Nutrition
+
     const nutrition = calculateFoodNutrition(food);
+
+    // Quantity
+
+    const isRecipe = food.type === 'recipe';
+
+    const quantityText = isRecipe
+        ? `${food.servings} ${food.servings === 1 ? 'serving' : 'servings'}`
+        : `${food.quantity} g`;
+
+    const caloriesText = nutrition.calories == null
+        ? '— kcal'
+        : `${Math.round(nutrition.calories)} kcal`;
+
+    // Delete food
 
     function handleDelete() {
         setMenuVisible(false);
@@ -44,7 +61,9 @@ export default function MealItem({
 
     return (
         <View style={styles.mealItemContainer}>
+
             <View style={styles.mealItemRow}>
+
                 <View style={styles.foodIconContainer}>
                     <Utensils
                         size={18}
@@ -53,17 +72,19 @@ export default function MealItem({
                 </View>
 
                 <View style={styles.foodDetails}>
+
                     <Text style={styles.foodName}>
                         {food.name}
                     </Text>
 
                     <Text style={styles.secondaryText}>
-                        {food.quantity} g
+                        {quantityText}
                     </Text>
+
                 </View>
 
                 <Text style={styles.foodCalories}>
-                    {Math.round(nutrition.calories)} kcal
+                    {caloriesText}
                 </Text>
 
                 <TouchableOpacity
@@ -75,10 +96,12 @@ export default function MealItem({
                         color={colors.textSecondary}
                     />
                 </TouchableOpacity>
+
             </View>
 
             {menuVisible && (
                 <View style={styles.foodActions}>
+
                     <TouchableOpacity
                         style={styles.foodActionButton}
                         onPress={() => {
@@ -86,7 +109,10 @@ export default function MealItem({
                             onEdit(food);
                         }}
                     >
-                        <Pencil size={16} color={colors.primary} />
+                        <Pencil
+                            size={16}
+                            color={colors.primary}
+                        />
 
                         <Text style={styles.foodActionText}>
                             Edit
@@ -97,7 +123,10 @@ export default function MealItem({
                         style={styles.foodActionButton}
                         onPress={handleDelete}
                     >
-                        <Trash2 size={16} color={colors.error} />
+                        <Trash2
+                            size={16}
+                            color={colors.error}
+                        />
 
                         <Text style={[
                             styles.foodActionText,
@@ -106,8 +135,10 @@ export default function MealItem({
                             Delete
                         </Text>
                     </TouchableOpacity>
+
                 </View>
             )}
+
         </View>
     );
 }

@@ -1,14 +1,25 @@
 import { View, Text, TouchableOpacity } from 'react-native';
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react-native';
 
+// Context
+
 import { useTheme } from '../../theme/ThemeContext';
+import { useDiary } from '../../screens/diary/DiaryContext';
+
+// Hooks
+
 import { useMonthCalendar } from '../../hooks/useMonthCalendar';
+
+// Styles
+
 import { createCalendarStyles } from './calendarStyles';
 
 const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function MonthCalendar() {
     const { colors } = useTheme();
+    const { entries } = useDiary();
+
     const styles = createCalendarStyles(colors);
 
     const {
@@ -27,12 +38,39 @@ export default function MonthCalendar() {
         year: 'numeric',
     });
 
+    // Dates with recorded meals
+
+    const recordedDates = new Set(
+        entries.map(entry => entry.date)
+    );
+
+    function hasMeals(date) {
+        const year = date.getFullYear();
+
+        const month = String(
+            date.getMonth() + 1
+        ).padStart(2, '0');
+
+        const day = String(
+            date.getDate()
+        ).padStart(2, '0');
+
+        const dateKey = `${year}-${month}-${day}`;
+
+        return recordedDates.has(dateKey);
+    }
+
     return (
         <View style={styles.monthContainer}>
 
+            {/* Month header */}
+
             <View style={styles.monthHeader}>
                 <TouchableOpacity onPress={() => changeMonth(-1)}>
-                    <ChevronLeft size={24} color={colors.textSecondary} />
+                    <ChevronLeft
+                        size={24}
+                        color={colors.textSecondary}
+                    />
                 </TouchableOpacity>
 
                 <Text style={styles.monthTitle}>
@@ -40,9 +78,14 @@ export default function MonthCalendar() {
                 </Text>
 
                 <TouchableOpacity onPress={() => changeMonth(1)}>
-                    <ChevronRight size={24} color={colors.textSecondary} />
+                    <ChevronRight
+                        size={24}
+                        color={colors.textSecondary}
+                    />
                 </TouchableOpacity>
             </View>
+
+            {/* Week days */}
 
             <View style={styles.weekDaysRow}>
                 {weekDays.map(day => (
@@ -51,6 +94,8 @@ export default function MonthCalendar() {
                     </Text>
                 ))}
             </View>
+
+            {/* Calendar dates */}
 
             {weeks.map((week, index) => (
                 <View key={index} style={styles.monthWeek}>
@@ -74,16 +119,32 @@ export default function MonthCalendar() {
                             >
                                 {date.getDate()}
                             </Text>
+
+                            {/* Meal indicator */}
+
+                            <View
+                                style={[
+                                    styles.mealDot,
+                                    isSelected(date) && styles.selectedMealDot,
+                                    !hasMeals(date) && styles.hiddenMealDot,
+                                ]}
+                            />
+
                         </TouchableOpacity>
                     ))}
                 </View>
             ))}
 
+            {/* Today button */}
+
             <TouchableOpacity
                 style={styles.monthTodayButton}
                 onPress={goToToday}
             >
-                <CalendarDays size={18} color={colors.calendarAccent} />
+                <CalendarDays
+                    size={18}
+                    color={colors.calendarAccent}
+                />
 
                 <Text style={styles.todayText}>
                     Today

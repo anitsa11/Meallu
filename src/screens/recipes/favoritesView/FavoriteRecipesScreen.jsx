@@ -17,7 +17,7 @@ import FavoritesHeader from './FavoritesHeader';
 import EmptyFavorites from './EmptyFavorites';
 import RecipeGrid from '../catalog/RecipeGrid';
 
-export default function FavoriteRecipesScreen({ navigation }) {
+export default function FavoriteRecipesScreen({ navigation, route }) {
     const { colors } = useTheme();
 
     const {
@@ -28,11 +28,26 @@ export default function FavoriteRecipesScreen({ navigation }) {
     const styles = createFavoritesStyles(colors);
     const catalogStyles = createCatalogStyles(colors);
 
+    // Navigation params
+
+    const {
+        addToDiary = false,
+        selectedDate = null,
+        mealType = null,
+    } = route.params || {};
+
+    const diaryParams = {
+        addToDiary,
+        selectedDate,
+        mealType,
+    };
+
     // Open recipe details
 
     function handleRecipePress(recipe) {
         navigation.navigate('RecipeDetails', {
             recipeId: recipe.id,
+            ...diaryParams,
         });
     }
 
@@ -45,7 +60,9 @@ export default function FavoriteRecipesScreen({ navigation }) {
     // Return to recipes catalog
 
     function handleExplore() {
-        navigation.navigate('RecipesMain');
+        navigation.navigate('RecipesMain', {
+            ...diaryParams,
+        });
     }
 
     return (

@@ -1,7 +1,17 @@
-import { View, Text } from 'react-native';
+import {
+    View,
+    Text,
+    TouchableOpacity,
+} from 'react-native';
+
 import { Utensils } from 'lucide-react-native';
 
+// Theme
+
 import { useTheme } from '../../theme/ThemeContext';
+
+// Styles
+
 import { createNutritionStyles } from './nutritionStyles';
 
 export default function NutritionSummary({
@@ -9,9 +19,27 @@ export default function NutritionSummary({
     protein = null,
     carbs = null,
     fats = null,
+    onPress,
 }) {
     const { colors } = useTheme();
     const styles = createNutritionStyles(colors);
+
+    // Container
+
+    const Container = onPress
+        ? TouchableOpacity
+        : View;
+
+    const containerProps = onPress
+        ? {
+            onPress,
+            activeOpacity: 0.8,
+            accessibilityRole: 'button',
+            accessibilityLabel: 'Open food diary',
+        }
+        : {};
+
+    // Nutrients
 
     const nutrients = [
         { label: 'Protein', value: protein },
@@ -20,10 +48,15 @@ export default function NutritionSummary({
     ];
 
     return (
-        <View style={styles.container}>
+        <Container
+            style={styles.container}
+            {...containerProps}
+        >
 
             <View style={styles.header}>
+
                 <View>
+
                     <Text style={styles.title}>
                         Daily nutrition
                     </Text>
@@ -35,6 +68,7 @@ export default function NutritionSummary({
                     <Text style={styles.subtitle}>
                         Recorded nutrition
                     </Text>
+
                 </View>
 
                 <View style={styles.iconContainer}>
@@ -43,11 +77,13 @@ export default function NutritionSummary({
                         color={colors.buttonText}
                     />
                 </View>
+
             </View>
 
             <View style={styles.divider} />
 
             <View style={styles.nutrientsContainer}>
+
                 {nutrients.map(nutrient => (
                     <View
                         key={nutrient.label}
@@ -62,8 +98,9 @@ export default function NutritionSummary({
                         </Text>
                     </View>
                 ))}
+
             </View>
 
-        </View>
+        </Container>
     );
 }

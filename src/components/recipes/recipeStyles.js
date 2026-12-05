@@ -3,6 +3,8 @@ import { StyleSheet } from 'react-native';
 export function createRecipeStyles(colors) {
     return StyleSheet.create({
 
+        // Recommended recipes section
+
         section: {
             marginBottom: 24,
             gap: 14,
@@ -55,10 +57,6 @@ export function createRecipeStyles(colors) {
             overflow: 'hidden',
         },
 
-        imageContainer: {
-            position: 'relative',
-        },
-
         image: {
             width: '100%',
             height: 110,
@@ -66,43 +64,62 @@ export function createRecipeStyles(colors) {
             backgroundColor: colors.primaryLight,
         },
 
-        favoriteButton: {
-            position: 'absolute',
-            top: 8,
-            right: 8,
-            width: 32,
-            height: 32,
-            borderRadius: 16,
-            backgroundColor: colors.surface,
+        imagePlaceholder: {
             alignItems: 'center',
             justifyContent: 'center',
         },
 
-        content: {
+        // Card content
+
+        cardContent: {
             padding: 12,
-            gap: 6,
+            gap: 10,
         },
 
-        title: {
+        cardHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+        },
+
+        recipeTitle: {
             fontSize: 15,
             fontWeight: '600',
             color: colors.text,
         },
 
-        durationContainer: {
+        // Recipe information
+
+        recipeInfoRow: {
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 5,
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 6,
         },
 
-        duration: {
-            fontSize: 12,
+        timeContainer: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+        },
+
+        timeText: {
+            fontSize: 11,
             color: colors.textSecondary,
         },
 
-        durationText: {
-            fontSize: 12,
-            color: colors.textSecondary,
+        caloriesContainer: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+        },
+
+        caloriesText: {
+            fontSize: 11,
+            fontWeight: '600',
+            color: colors.primary,
         },
 
     });
