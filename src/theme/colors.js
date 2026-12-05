@@ -1,24 +1,46 @@
+// export const lightTheme = {
+//   primary: '#88465B',
+//   primaryLight: '#FFDCC7',
+//   primaryDark: '#663347',
+//   accent: '#D995A8',
+
+// background: '#fce7dc',
+// surface: '#ffe2d2',
+
+//   text: '#432C38',
+//   textSecondary: '#806674',
+//   buttonText: '#FFFFFF',
+
+//   border: '#EEDDE1',
+
+//   success: '#39834F',
+//   error: '#C43845',
+//   warning: '#D99A36',
+
+//   calendarDay: '#F5DCE1',
+//   calendarAccent: '#88465B',
+// };
 export const lightTheme = {
-  primary: '#BD6345',
-  primaryLight: '#FCE5D9',
-  primaryDark: '#9B5037',
-  accent: '#F2B69B',
+  primary: '#88465B',
+  primaryLight: '#FFDCC7',
+  primaryDark: '#663347',
+  accent: '#E9AC8D',
 
-  background: '#FFFAF8',
-  surface: '#FFFFFF',
+  background: '#FCE7DC',
+  surface: '#FFE2D2',
 
-  text: '#342824',
-  textSecondary: '#806C64',
+  text: '#432C38',
+  textSecondary: '#806674',
   buttonText: '#FFFFFF',
 
-  border: '#EFDFD8',
+  border: '#EED0BF',
 
   success: '#39834F',
   error: '#C43845',
   warning: '#D99A36',
 
-  calendarDay: '#FAF2ED',
-  calendarAccent: '#9B5037',
+  calendarDay: '#FAD4BE',
+  calendarAccent: '#88465B',
 };
 
 export const mediumTheme = {
