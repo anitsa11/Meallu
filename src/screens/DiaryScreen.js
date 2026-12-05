@@ -32,7 +32,6 @@ export default function DiaryScreen({ navigation }) {
 
     const {
         selectedDate,
-        dateKey,
         calories,
         protein,
         carbs,
@@ -54,7 +53,7 @@ export default function DiaryScreen({ navigation }) {
     }
 
     function handleOpenStatistics() {
-        console.log('Open statistics:', dateKey);
+        navigation.navigate('Statistics');
     }
 
     return (
