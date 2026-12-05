@@ -11,6 +11,17 @@ export default function RecipeIngredients({
     colors,
     styles,
 }) {
+
+    // Calculate ingredient amount
+
+    function calculateAmount(amount) {
+        if (amount == null) {
+            return null;
+        }
+
+        return Math.round(amount * multiplier * 100) / 100;
+    }
+
     return (
         <View style={styles.section}>
 
@@ -37,37 +48,41 @@ export default function RecipeIngredients({
                     </Text>
                 )}
 
-                {ingredients.map((ingredient, index) => (
-                    <View
-                        key={ingredient.id ?? index}
-                        style={styles.nutrientItem}
-                    >
+                {ingredients.map((ingredient, index) => {
+                    const amount = calculateAmount(ingredient.amount);
 
-                        {index > 0 && (
-                            <View style={styles.separator} />
-                        )}
+                    return (
+                        <View
+                            key={ingredient.id ?? index}
+                            style={styles.nutrientItem}
+                        >
 
-                        <View style={styles.ingredientRow}>
+                            {index > 0 && (
+                                <View style={styles.separator} />
+                            )}
 
-                            <Circle
-                                size={8}
-                                color={colors.primary}
-                            />
+                            <View style={styles.ingredientRow}>
 
-                            <Text style={styles.ingredientName}>
-                                {ingredient.name}
-                            </Text>
+                                <Circle
+                                    size={8}
+                                    color={colors.primary}
+                                />
 
-                            <Text style={styles.ingredientAmount}>
-                                {Math.round(
-                                    ingredient.amount * multiplier * 100
-                                ) / 100} {ingredient.unit}
-                            </Text>
+                                <Text style={styles.ingredientName}>
+                                    {ingredient.name}
+                                </Text>
+
+                                {amount !== null && (
+                                    <Text style={styles.ingredientAmount}>
+                                        {amount} {ingredient.unit}
+                                    </Text>
+                                )}
+
+                            </View>
 
                         </View>
-
-                    </View>
-                ))}
+                    );
+                })}
 
             </View>
 

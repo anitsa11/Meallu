@@ -26,7 +26,7 @@ export default function RecipeInformation({
             id: 'time',
             icon: Clock,
             value: `${recipe.time} min`,
-            label: 'Cooking time',
+            label: 'Total time',
         },
         {
             id: 'servings',
@@ -41,7 +41,7 @@ export default function RecipeInformation({
 
             {recipe.image ? (
                 <Image
-                    source={recipe.image}
+                    source={{ uri: recipe.image }}
                     style={styles.recipeImage}
                     resizeMode="cover"
                 />

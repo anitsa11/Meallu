@@ -33,8 +33,9 @@ export default function CatalogRecipeCard({
             >
                 {recipe.image ? (
                     <Image
-                        source={recipe.image}
+                        source={{ uri: recipe.image }}
                         style={styles.catalogImage}
+                        resizeMode="cover"
                     />
                 ) : (
                     <View

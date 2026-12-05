@@ -5,6 +5,7 @@ import {
     Text,
     ScrollView,
     TouchableOpacity,
+    ActivityIndicator,
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -34,12 +35,18 @@ import RecipeGrid from './catalog/RecipeGrid';
 
 // Data
 
-import { RECIPES } from './recipesData';
 import { RECIPE_CATEGORIES } from './recipeCategories';
 
 export default function RecipesScreen({ navigation }) {
     const { colors } = useTheme();
-    const { toggleFavorite } = useRecipes();
+
+    const {
+        recipes,
+        loading,
+        error,
+        loadRecipes,
+        toggleFavorite,
+    } = useRecipes();
 
     const styles = createRecipesScreenStyles(colors);
     const catalogStyles = createCatalogStyles(colors);
@@ -52,19 +59,19 @@ export default function RecipesScreen({ navigation }) {
 
     // Featured recipe
 
-    const featuredRecipe = RECIPES.find(
+    const featuredRecipe = recipes.find(
         (recipe) => recipe.featured
-    );
+    ) || recipes[0];
 
     // Popular recipes
 
-    const popularRecipes = RECIPES.filter(
+    const popularRecipes = recipes.filter(
         (recipe) => recipe.popular
     );
 
     // Filter recipes
 
-    const filteredRecipes = RECIPES.filter((recipe) => {
+    const filteredRecipes = recipes.filter((recipe) => {
         const matchesCategory =
             selectedCategory === 'all' ||
             recipe.category === selectedCategory;
@@ -159,9 +166,48 @@ export default function RecipesScreen({ navigation }) {
                     styles={styles}
                 />
 
-                {/* Full catalog or overview */}
+                {/* Loading */}
 
-                {isCatalogVisible ? (
+                {loading ? (
+                    <View style={catalogStyles.recipeSection}>
+
+                        <ActivityIndicator
+                            size="large"
+                            color={colors.primary}
+                        />
+
+                        <Text style={catalogStyles.recipeDescription}>
+                            Loading recipes...
+                        </Text>
+
+                    </View>
+
+                ) : error ? (
+
+                    /* Error */
+
+                    <View style={catalogStyles.recipeSection}>
+
+                        <Text style={catalogStyles.sectionTitle}>
+                            Unable to load recipes
+                        </Text>
+
+                        <Text style={catalogStyles.recipeDescription}>
+                            {error}
+                        </Text>
+
+                        <TouchableOpacity onPress={loadRecipes}>
+                            <Text style={catalogStyles.seeAllText}>
+                                Try again
+                            </Text>
+                        </TouchableOpacity>
+
+                    </View>
+
+                ) : isCatalogVisible ? (
+
+                    /* Full catalog */
+
                     <View style={catalogStyles.recipeSection}>
 
                         <TouchableOpacity
@@ -204,18 +250,21 @@ export default function RecipesScreen({ navigation }) {
                         />
 
                     </View>
+
                 ) : (
                     <>
 
                         {/* Recipe of the day */}
 
-                        <FeaturedRecipe
-                            recipe={featuredRecipe}
-                            colors={colors}
-                            styles={catalogStyles}
-                            onPress={handleRecipePress}
-                            onFavorite={handleFavorite}
-                        />
+                        {featuredRecipe && (
+                            <FeaturedRecipe
+                                recipe={featuredRecipe}
+                                colors={colors}
+                                styles={catalogStyles}
+                                onPress={handleRecipePress}
+                                onFavorite={handleFavorite}
+                            />
+                        )}
 
                         {/* Popular recipes */}
 

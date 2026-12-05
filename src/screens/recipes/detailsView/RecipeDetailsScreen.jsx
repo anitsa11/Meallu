@@ -1,15 +1,27 @@
 import { useState } from 'react';
-import { ScrollView, Text, Alert } from 'react-native';
+import {
+    ScrollView,
+    Text,
+    Alert,
+    ActivityIndicator,
+} from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+// Context
 
 import { useTheme } from '../../../theme/ThemeContext';
 import { useRecipes } from '../../../context/RecipesContext';
 
+// Styles
+
 import { createRecipeDetailsStyles } from './recipeDetailsStyles';
 
-import { RECIPES } from '../recipesData';
+// Data
+
 import { RECIPE_CATEGORIES } from '../recipeCategories';
+
+// Components
 
 import RecipeDetailsHeader from './RecipeDetailsHeader';
 import RecipeInformation from './RecipeInformation';
@@ -23,19 +35,30 @@ export default function RecipeDetailsScreen({
     route,
 }) {
     const { colors } = useTheme();
-    const { isFavorite, toggleFavorite } = useRecipes();
+
+    const {
+        recipes,
+        loading,
+        error,
+        isFavorite,
+        toggleFavorite,
+    } = useRecipes();
 
     const styles = createRecipeDetailsStyles(colors);
 
-    const recipe = RECIPES.find(
+    // Recipe
+
+    const recipe = recipes.find(
         (item) => item.id === route.params?.recipeId
     );
 
-    const [servings, setServings] = useState(
-        recipe?.servings || 1
-    );
+    // State
 
-    if (!recipe) {
+    const [servings, setServings] = useState(1);
+
+    // Loading, error and missing recipe
+
+    if (loading || error || !recipe) {
         return (
             <SafeAreaView style={styles.container}>
 
@@ -47,9 +70,16 @@ export default function RecipeDetailsScreen({
                         onBack={() => navigation.goBack()}
                     />
 
-                    <Text style={styles.description}>
-                        Recipe not found.
-                    </Text>
+                    {loading ? (
+                        <ActivityIndicator
+                            size="large"
+                            color={colors.primary}
+                        />
+                    ) : (
+                        <Text style={styles.description}>
+                            {error || 'Recipe not found.'}
+                        </Text>
+                    )}
 
                 </ScrollView>
 
@@ -57,9 +87,19 @@ export default function RecipeDetailsScreen({
         );
     }
 
+    // Favorites
+
     const saved = isFavorite(recipe.id);
 
-    const multiplier = servings / (recipe.servings || 1);
+    // Servings
+
+    const originalServings = recipe.servings || 1;
+
+    const multiplier = servings;
+
+    const ingredientMultiplier = servings / originalServings;
+
+    // Category
 
     const category = RECIPE_CATEGORIES.find(
         (item) => item.id === recipe.category

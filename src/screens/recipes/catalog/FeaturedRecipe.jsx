@@ -43,8 +43,9 @@ export default function FeaturedRecipe({
                 >
                     {recipe.image ? (
                         <Image
-                            source={recipe.image}
+                            source={{ uri: recipe.image }}
                             style={styles.featuredImage}
+                            resizeMode="cover"
                         />
                     ) : (
                         <View
