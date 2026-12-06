@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     View,
     Text,
@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { NotebookPen } from 'lucide-react-native';
 
 // Context
 
@@ -35,6 +36,8 @@ import AddRecipeModal from '../recipes/detailsView/AddRecipeModal';
 import CaloriesSummary from './nutrition/CaloriesSummary';
 import MealSection from './meals/MealSection';
 
+import LoginRequired from '../../components/auth/guest/LoginRequired';
+
 // Constants
 
 import { MEAL_TYPES } from './diaryConstants';
@@ -55,7 +58,10 @@ export default function DiaryBtnScreen({ navigation }) {
 
     // Context
 
-    const { user } = useAuth();
+    const {
+        user,
+        loading: authLoading,
+    } = useAuth();
 
     const {
         deleteFood,
@@ -88,10 +94,18 @@ export default function DiaryBtnScreen({ navigation }) {
         hasMissingNutrition,
     };
 
+    // Reset modals when user changes
+
+    useEffect(() => {
+        setAddFoodVisible(false);
+        setEditingFood(null);
+        setSelectedMealType('lunch');
+    }, [user?.uid]);
+
     // Authentication
 
     function checkAuthentication() {
-        if (!user) {
+        if (!user || authLoading) {
             Alert.alert(
                 'Login required',
                 'Please log in to manage your food diary.'
@@ -101,6 +115,22 @@ export default function DiaryBtnScreen({ navigation }) {
         }
 
         return true;
+    }
+
+    // Login
+
+    function handleLogin() {
+        navigation.navigate('Profile', {
+            screen: 'Login',
+        });
+    }
+
+    // Register
+
+    function handleRegister() {
+        navigation.navigate('Profile', {
+            screen: 'Register',
+        });
     }
 
     // Date
@@ -230,6 +260,57 @@ export default function DiaryBtnScreen({ navigation }) {
             setIsDeleting(false);
         }
     }
+
+    // Loading authentication
+
+    if (authLoading) {
+        return (
+            <SafeAreaView
+                style={styles.container}
+                edges={['top', 'left', 'right']}
+            >
+                <View
+                    style={{
+                        flex: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                    }}
+                >
+                    <ActivityIndicator
+                        size="large"
+                        color={colors.primary}
+                    />
+                </View>
+
+            </SafeAreaView>
+        );
+    }
+
+    // Guest user
+
+    if (!user) {
+        return (
+            <SafeAreaView
+                style={styles.container}
+                edges={['top', 'left', 'right']}
+            >
+                <View style={{ paddingHorizontal: 20 }}>
+                    <DiaryHeader styles={styles} />
+                </View>
+
+                <LoginRequired
+                    title="Track your nutrition"
+                    description="Log in or create an account to record your meals, track calories and manage your daily nutrition."
+                    icon={NotebookPen}
+                    onLogin={handleLogin}
+                    onRegister={handleRegister}
+                />
+
+            </SafeAreaView>
+        );
+    }
+
+    // Registered user
 
     return (
         <SafeAreaView

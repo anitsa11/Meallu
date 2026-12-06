@@ -4,6 +4,7 @@ import {
     FlatList,
     TouchableOpacity,
     ActivityIndicator,
+    Alert,
 } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
@@ -13,6 +14,7 @@ import { ChevronRight } from 'lucide-react-native';
 
 import { useTheme } from '../../theme/ThemeContext';
 import { useRecipes } from '../../context/RecipesContext';
+import { useAuth } from '../../context/AuthContext';
 
 // Components
 
@@ -26,6 +28,11 @@ export default function RecommendedRecipes() {
     const navigation = useNavigation();
 
     const { colors } = useTheme();
+
+    const {
+        user,
+        loading: authLoading,
+    } = useAuth();
 
     const {
         recipes,
@@ -42,6 +49,55 @@ export default function RecommendedRecipes() {
     const recommendedRecipes = [...recipes]
         .sort((a, b) => b.rating - a.rating)
         .slice(0, 3);
+
+    // Login
+
+    function handleLogin() {
+        navigation.navigate('Profile', {
+            screen: 'Login',
+        });
+    }
+
+    // Register
+
+    function handleRegister() {
+        navigation.navigate('Profile', {
+            screen: 'Register',
+        });
+    }
+
+    // Authentication required
+
+    function checkAuthentication() {
+        if (authLoading) {
+            return false;
+        }
+
+        if (!user) {
+            Alert.alert(
+                'Login required',
+                'Log in or create an account to save your favorite recipes.',
+                [
+                    {
+                        text: 'Cancel',
+                        style: 'cancel',
+                    },
+                    {
+                        text: 'Create account',
+                        onPress: handleRegister,
+                    },
+                    {
+                        text: 'Log in',
+                        onPress: handleLogin,
+                    },
+                ]
+            );
+
+            return false;
+        }
+
+        return true;
+    }
 
     // Navigation handlers
 
@@ -71,6 +127,10 @@ export default function RecommendedRecipes() {
     // Favorites handler
 
     function handleFavoritePress(recipe) {
+        if (!checkAuthentication()) {
+            return;
+        }
+
         toggleFavorite(recipe.id);
     }
 
@@ -132,7 +192,9 @@ export default function RecommendedRecipes() {
                             imageUrl={item.image}
                             duration={item.time}
                             calories={item.calories}
-                            isFavorite={isFavorite(item.id)}
+                            isFavorite={
+                                !!user && isFavorite(item.id)
+                            }
                             onPress={() =>
                                 handleRecipePress(item)
                             }

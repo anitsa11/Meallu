@@ -13,6 +13,7 @@ import {
     logoutUser,
     subscribeToAuth,
     updateUserName,
+    resetPassword,
 } from '../services/authService';
 
 // Create context
@@ -91,6 +92,12 @@ export function AuthProvider({ children }) {
         return updatedUser;
     }
 
+    // Forgot password
+
+    async function forgotPassword(email) {
+        await resetPassword(email);
+    }
+
     // Logout
 
     async function logout() {
@@ -111,6 +118,7 @@ export function AuthProvider({ children }) {
                 login,
                 logout,
                 updateName,
+                forgotPassword,
             }}
         >
             {children}

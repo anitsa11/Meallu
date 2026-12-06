@@ -25,9 +25,9 @@ export default function App() {
     return (
         <SafeAreaProvider>
 
-            <ThemeProvider>
+            <AuthProvider>
 
-                <AuthProvider>
+                <ThemeProvider>
 
                     <CalendarProvider>
 
@@ -47,9 +47,9 @@ export default function App() {
 
                     </CalendarProvider>
 
-                </AuthProvider>
+                </ThemeProvider>
 
-            </ThemeProvider>
+            </AuthProvider>
 
         </SafeAreaProvider>
     );

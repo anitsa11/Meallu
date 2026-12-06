@@ -6,6 +6,7 @@ import {
     ScrollView,
     TouchableOpacity,
     ActivityIndicator,
+    Alert,
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +16,7 @@ import { ArrowLeft } from 'lucide-react-native';
 
 import { useTheme } from '../../theme/ThemeContext';
 import { useRecipes } from '../../context/RecipesContext';
+import { useAuth } from '../../context/AuthContext';
 
 // Styles
 
@@ -41,6 +43,11 @@ export default function RecipesScreen({ navigation, route }) {
     const { colors } = useTheme();
 
     const {
+        user,
+        loading: authLoading,
+    } = useAuth();
+
+    const {
         recipes,
         loading,
         error,
@@ -60,9 +67,9 @@ export default function RecipesScreen({ navigation, route }) {
     } = route.params || {};
 
     const diaryParams = {
-        addToDiary,
-        selectedDate,
-        mealType,
+        addToDiary: !!user && addToDiary,
+        selectedDate: user ? selectedDate : null,
+        mealType: user ? mealType : null,
     };
 
     // State
@@ -108,6 +115,55 @@ export default function RecipesScreen({ navigation, route }) {
         (category) => category.id === selectedCategory
     );
 
+    // Login
+
+    function handleLogin() {
+        navigation.getParent()?.navigate('Profile', {
+            screen: 'Login',
+        });
+    }
+
+    // Register
+
+    function handleRegister() {
+        navigation.getParent()?.navigate('Profile', {
+            screen: 'Register',
+        });
+    }
+
+    // Authentication required
+
+    function checkAuthentication() {
+        if (authLoading) {
+            return false;
+        }
+
+        if (!user) {
+            Alert.alert(
+                'Login required',
+                'Log in or create an account to save your favorite recipes.',
+                [
+                    {
+                        text: 'Cancel',
+                        style: 'cancel',
+                    },
+                    {
+                        text: 'Create account',
+                        onPress: handleRegister,
+                    },
+                    {
+                        text: 'Log in',
+                        onPress: handleLogin,
+                    },
+                ]
+            );
+
+            return false;
+        }
+
+        return true;
+    }
+
     // Open favorite recipes
 
     function handleFavorites() {
@@ -128,6 +184,10 @@ export default function RecipesScreen({ navigation, route }) {
     // Add or remove favorite recipe
 
     function handleFavorite(recipe) {
+        if (!checkAuthentication()) {
+            return;
+        }
+
         toggleFavorite(recipe.id);
     }
 

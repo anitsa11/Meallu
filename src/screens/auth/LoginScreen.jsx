@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Keyboard } from 'react-native';
 import {
     KeyboardAwareScrollView
 } from 'react-native-keyboard-aware-scroll-view';
@@ -15,6 +15,7 @@ import { createAuthStyles } from '../../components/auth/authStyles';
 import AuthHeader from './views/AuthHeader';
 import LoginForm from './views/LoginForm';
 import AuthFooter from './views/AuthFooter';
+import ForgotPasswordModal from './forgotPassword/ForgotPasswordModal';
 
 export default function LoginScreen({ navigation }) {
     const { colors } = useTheme();
@@ -29,6 +30,8 @@ export default function LoginScreen({ navigation }) {
 
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const [forgotPasswordVisible, setForgotPasswordVisible] = useState(false);
 
     function handleChange(field, value) {
         setValues(previous => ({
@@ -132,11 +135,20 @@ export default function LoginScreen({ navigation }) {
         }
     }
 
+    // Forgot password
+
     function handleForgotPassword() {
-        Alert.alert(
-            'Forgot password',
-            'Password recovery is coming soon.'
-        );
+        if (isSubmitting) {
+            return;
+        }
+
+        Keyboard.dismiss();
+
+        setForgotPasswordVisible(true);
+    }
+
+    function handleCloseForgotPassword() {
+        setForgotPasswordVisible(false);
     }
 
     return (
@@ -183,7 +195,17 @@ export default function LoginScreen({ navigation }) {
                     }
                     styles={styles}
                 />
+
             </KeyboardAwareScrollView>
+
+            {/* Forgot password modal */}
+
+            <ForgotPasswordModal
+                visible={forgotPasswordVisible}
+                initialEmail={values.email}
+                onClose={handleCloseForgotPassword}
+            />
+
         </SafeAreaView>
     );
 }

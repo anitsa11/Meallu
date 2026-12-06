@@ -4,6 +4,7 @@ import {
     signOut,
     updateProfile,
     onAuthStateChanged,
+    sendPasswordResetEmail,
 } from 'firebase/auth';
 
 import { auth } from '../config/firebase';
@@ -85,6 +86,15 @@ export async function updateUserName(name) {
     });
 
     return user;
+}
+
+// Reset password
+
+export async function resetPassword(email) {
+    await sendPasswordResetEmail(
+        auth,
+        email.trim()
+    );
 }
 
 // Logout user

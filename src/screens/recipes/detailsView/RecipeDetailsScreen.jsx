@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     ScrollView,
     Text,
@@ -40,7 +40,10 @@ export default function RecipeDetailsScreen({
 }) {
     const { colors } = useTheme();
 
-    const { user } = useAuth();
+    const {
+        user,
+        loading: authLoading,
+    } = useAuth();
 
     const {
         recipes,
@@ -90,6 +93,61 @@ export default function RecipeDetailsScreen({
 
     const [isSaving, setIsSaving] = useState(false);
 
+    // Reset modal when user changes
+
+    useEffect(() => {
+        setModalVisible(false);
+    }, [user?.uid]);
+
+    // Login
+
+    function handleLogin() {
+        navigation.getParent()?.navigate('Profile', {
+            screen: 'Login',
+        });
+    }
+
+    // Register
+
+    function handleRegister() {
+        navigation.getParent()?.navigate('Profile', {
+            screen: 'Register',
+        });
+    }
+
+    // Authentication required
+
+    function checkAuthentication(message) {
+        if (authLoading) {
+            return false;
+        }
+
+        if (!user) {
+            Alert.alert(
+                'Login required',
+                message,
+                [
+                    {
+                        text: 'Cancel',
+                        style: 'cancel',
+                    },
+                    {
+                        text: 'Create account',
+                        onPress: handleRegister,
+                    },
+                    {
+                        text: 'Log in',
+                        onPress: handleLogin,
+                    },
+                ]
+            );
+
+            return false;
+        }
+
+        return true;
+    }
+
     // Loading, error and missing recipe
 
     if (loading || error || !recipe) {
@@ -123,7 +181,7 @@ export default function RecipeDetailsScreen({
 
     // Favorites
 
-    const saved = isFavorite(recipe.id);
+    const saved = !!user && isFavorite(recipe.id);
 
     // Servings
 
@@ -142,18 +200,21 @@ export default function RecipeDetailsScreen({
     // Favorites handler
 
     function handleFavorite() {
+        if (!checkAuthentication(
+            'Log in or create an account to save your favorite recipes.'
+        )) {
+            return;
+        }
+
         toggleFavorite(recipe.id);
     }
 
     // Modal handlers
 
     function handleAddToDiary() {
-        if (!user) {
-            Alert.alert(
-                'Login required',
-                'Please log in to add recipes to your diary.'
-            );
-
+        if (!checkAuthentication(
+            'Log in or create an account to add recipes to your food diary.'
+        )) {
             return;
         }
 
@@ -195,12 +256,9 @@ export default function RecipeDetailsScreen({
             return;
         }
 
-        if (!user) {
-            Alert.alert(
-                'Login required',
-                'Please log in to manage your food diary.'
-            );
-
+        if (!checkAuthentication(
+            'Please log in to manage your food diary.'
+        )) {
             return;
         }
 
@@ -333,16 +391,18 @@ export default function RecipeDetailsScreen({
 
             </ScrollView>
 
-            <AddRecipeModal
-                visible={modalVisible}
-                recipe={recipe}
-                initialServings={servings}
-                initialDate={initialDate}
-                initialMealType={initialMealType}
-                isSaving={isSaving}
-                onClose={handleCloseModal}
-                onConfirm={handleConfirmRecipe}
-            />
+            {user && !authLoading && (
+                <AddRecipeModal
+                    visible={modalVisible}
+                    recipe={recipe}
+                    initialServings={servings}
+                    initialDate={initialDate}
+                    initialMealType={initialMealType}
+                    isSaving={isSaving}
+                    onClose={handleCloseModal}
+                    onConfirm={handleConfirmRecipe}
+                />
+            )}
 
         </SafeAreaView>
     );

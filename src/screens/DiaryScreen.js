@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScrollView } from 'react-native';
+import {
+    ScrollView,
+    ActivityIndicator,
+} from 'react-native';
 
 // Context and hooks
 
 import { useTheme } from '../theme/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 import { useNutrition } from '../hooks/useNutrition';
 
 // Home components
@@ -15,6 +19,10 @@ import HomeCalendar from './home/HomeCalendar';
 import HomeMenu from './home/HomeMenu';
 import RecommendedRecipes from './home/RecommendedRecipes';
 
+// Guest components
+
+import GuestHome from './home/guest/GuestHome';
+
 // Components
 
 import NutritionSummary from '../components/nutrition/NutritionSummary';
@@ -23,6 +31,7 @@ import AddFoodModal from './diary/AddFoodModal';
 
 export default function DiaryScreen({ navigation }) {
     const { colors } = useTheme();
+    const { user, loading } = useAuth();
 
     // State
 
@@ -38,10 +47,18 @@ export default function DiaryScreen({ navigation }) {
         fats,
     } = useNutrition();
 
+    // Reset modal when user changes
+
+    useEffect(() => {
+        setAddFoodVisible(false);
+    }, [user?.uid]);
+
     // Handlers
 
     function handleAddDiary() {
-        setAddFoodVisible(true);
+        if (user) {
+            setAddFoodVisible(true);
+        }
     }
 
     function handleCloseModal() {
@@ -56,6 +73,26 @@ export default function DiaryScreen({ navigation }) {
         navigation.navigate('Statistics');
     }
 
+    // Loading authentication
+
+    if (loading) {
+        return (
+            <SafeAreaView
+                style={{
+                    flex: 1,
+                    backgroundColor: colors.background,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                }}
+            >
+                <ActivityIndicator
+                    size="large"
+                    color={colors.primary}
+                />
+            </SafeAreaView>
+        );
+    }
+
     return (
         <SafeAreaView
             style={{
@@ -67,37 +104,59 @@ export default function DiaryScreen({ navigation }) {
 
             <ScrollView showsVerticalScrollIndicator={false}>
 
-                <HomeGreeting />
+                {user ? (
 
-                <HomeCalendar />
+                    // Registered user
 
-                <NutritionSummary
-                    calories={calories}
-                    protein={protein}
-                    carbs={carbs}
-                    fats={fats}
-                    onPress={handleOpenDiary}
-                />
+                    <>
+                        <HomeGreeting />
 
-                <AddDiaryButton
-                    onPress={handleAddDiary}
-                />
+                        <HomeCalendar />
 
-                <HomeMenu
-                    onDiaryPress={handleOpenDiary}
-                    onStatisticsPress={handleOpenStatistics}
-                />
+                        <NutritionSummary
+                            calories={calories}
+                            protein={protein}
+                            carbs={carbs}
+                            fats={fats}
+                            onPress={handleOpenDiary}
+                        />
+
+                        <AddDiaryButton
+                            onPress={handleAddDiary}
+                        />
+
+                        <HomeMenu
+                            onDiaryPress={handleOpenDiary}
+                            onStatisticsPress={handleOpenStatistics}
+                        />
+                    </>
+
+                ) : (
+
+                    // Guest user
+
+                    <GuestHome
+                        navigation={navigation}
+                    />
+
+                )}
+
+                {/* Recipes available for everyone */}
 
                 <RecommendedRecipes />
 
             </ScrollView>
 
-            <AddFoodModal
-                visible={addFoodVisible}
-                initialDate={selectedDate}
-                navigation={navigation}
-                onClose={handleCloseModal}
-            />
+            {/* Add food available for registered users */}
+
+            {user && (
+                <AddFoodModal
+                    visible={addFoodVisible}
+                    initialDate={selectedDate}
+                    navigation={navigation}
+                    onClose={handleCloseModal}
+                />
+            )}
 
         </SafeAreaView>
     );

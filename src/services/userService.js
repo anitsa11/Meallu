@@ -1,8 +1,8 @@
 import {
     doc,
     getDoc,
-    setDoc,
     updateDoc,
+    runTransaction,
     serverTimestamp,
 } from 'firebase/firestore';
 
@@ -15,16 +15,20 @@ import { DEFAULT_DAILY_GOAL } from '../screens/diary/diaryConstants';
 export async function createUserProfile(user) {
     const userRef = doc(db, 'users', user.uid);
 
-    const userSnapshot = await getDoc(userRef);
+    await runTransaction(db, async (transaction) => {
 
-    if (!userSnapshot.exists()) {
-        await setDoc(userRef, {
-            name: user.displayName || '',
-            email: user.email,
-            dailyGoal: DEFAULT_DAILY_GOAL,
-            createdAt: serverTimestamp(),
-        });
-    }
+        const userSnapshot = await transaction.get(userRef);
+
+        if (!userSnapshot.exists()) {
+            transaction.set(userRef, {
+                name: user.displayName || '',
+                email: user.email,
+                dailyGoal: DEFAULT_DAILY_GOAL,
+                theme: 'light',
+                createdAt: serverTimestamp(),
+            });
+        }
+    });
 }
 
 // Get user profile
@@ -59,5 +63,20 @@ export async function updateDailyGoal(userId, dailyGoal) {
 
     await updateDoc(userRef, {
         dailyGoal,
+    });
+}
+
+// Update user theme
+
+export async function updateUserTheme(userId, theme) {
+
+    if (!['light', 'medium', 'dark'].includes(theme)) {
+        throw new Error('Invalid theme');
+    }
+
+    const userRef = doc(db, 'users', userId);
+
+    await updateDoc(userRef, {
+        theme,
     });
 }
