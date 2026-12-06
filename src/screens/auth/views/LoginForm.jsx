@@ -10,6 +10,7 @@ export default function LoginForm({
     onChange,
     onSubmit,
     onForgotPassword,
+    isSubmitting = false,
     colors,
     styles,
 }) {
@@ -42,6 +43,7 @@ export default function LoginForm({
             <TouchableOpacity
                 style={styles.forgotPassword}
                 onPress={onForgotPassword}
+                disabled={isSubmitting}
             >
                 <Text style={styles.linkText}>
                     Forgot password?
@@ -49,8 +51,13 @@ export default function LoginForm({
             </TouchableOpacity>
 
             <AuthButton
-                title="Log in"
+                title={
+                    isSubmitting
+                        ? 'Logging in...'
+                        : 'Log in'
+                }
                 onPress={onSubmit}
+                disabled={isSubmitting}
                 styles={styles}
             />
         </View>

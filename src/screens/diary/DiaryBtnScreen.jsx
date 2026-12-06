@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import {
+    View,
+    Text,
+    ScrollView,
+    Alert,
+    ActivityIndicator,
+} from 'react-native';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Context
@@ -7,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/ThemeContext';
 import { useDiary } from './DiaryContext';
 import { useCalendarContext } from '../../context/CalendarContext';
+import { useAuth } from '../../context/AuthContext';
 
 // Hooks
 
@@ -42,9 +50,19 @@ export default function DiaryBtnScreen({ navigation }) {
     const [selectedMealType, setSelectedMealType] = useState('lunch');
     const [editingFood, setEditingFood] = useState(null);
 
+    const [isSaving, setIsSaving] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+
     // Context
 
-    const { deleteFood, updateFood } = useDiary();
+    const { user } = useAuth();
+
+    const {
+        deleteFood,
+        updateFood,
+        loading,
+        error,
+    } = useDiary();
 
     const { setSelectedDate } = useCalendarContext();
 
@@ -69,6 +87,21 @@ export default function DiaryBtnScreen({ navigation }) {
         fats,
         hasMissingNutrition,
     };
+
+    // Authentication
+
+    function checkAuthentication() {
+        if (!user) {
+            Alert.alert(
+                'Login required',
+                'Please log in to manage your food diary.'
+            );
+
+            return false;
+        }
+
+        return true;
+    }
 
     // Date
 
@@ -99,6 +132,10 @@ export default function DiaryBtnScreen({ navigation }) {
     // Add food
 
     function handleAddFood(mealType) {
+        if (!checkAuthentication()) {
+            return;
+        }
+
         setSelectedMealType(mealType);
         setAddFoodVisible(true);
     }
@@ -110,33 +147,88 @@ export default function DiaryBtnScreen({ navigation }) {
     // Edit food
 
     function handleEditFood(food) {
+        if (!checkAuthentication() || isDeleting) {
+            return;
+        }
+
         setEditingFood(food);
     }
 
     function handleCloseEdit() {
-        setEditingFood(null);
+        if (!isSaving) {
+            setEditingFood(null);
+        }
     }
 
     // Update recipe
 
-    function handleUpdateRecipe({
+    async function handleUpdateRecipe({
         date,
         mealType,
         servings,
     }) {
-        if (!editingFood) {
+        if (
+            !editingFood ||
+            isSaving ||
+            !checkAuthentication()
+        ) {
             return;
         }
 
-        updateFood(editingFood.id, {
-            date: formatDateKey(date),
-            mealType,
-            servings,
-        });
+        setIsSaving(true);
 
-        setSelectedDate(date);
+        try {
+            await updateFood(editingFood.id, {
+                date: formatDateKey(date),
+                mealType,
+                servings,
+            });
 
-        handleCloseEdit();
+            setSelectedDate(date);
+
+            setEditingFood(null);
+
+            Alert.alert(
+                'Recipe updated',
+                'Your changes have been saved.'
+            );
+
+        } catch (error) {
+            console.error('Recipe update error:', error);
+
+            Alert.alert(
+                'Unable to update recipe',
+                'Something went wrong. Please try again.'
+            );
+
+        } finally {
+            setIsSaving(false);
+        }
+    }
+
+    // Delete food
+
+    async function handleDeleteFood(id) {
+        if (isDeleting || !checkAuthentication()) {
+            return;
+        }
+
+        setIsDeleting(true);
+
+        try {
+            await deleteFood(id);
+
+        } catch (error) {
+            console.error('Food deletion error:', error);
+
+            Alert.alert(
+                'Unable to delete food',
+                'Something went wrong. Please try again.'
+            );
+
+        } finally {
+            setIsDeleting(false);
+        }
     }
 
     return (
@@ -158,36 +250,56 @@ export default function DiaryBtnScreen({ navigation }) {
                     styles={styles}
                 />
 
-                <CaloriesSummary
-                    nutrition={totalNutrition}
-                    dailyGoal={dailyGoal}
-                    colors={colors}
-                    styles={styles}
-                />
-
-                <Text style={styles.sectionTitle}>
-                    Meals
-                </Text>
-
-                <View style={styles.mealList}>
-
-                    {MEAL_TYPES.map(meal => (
-                        <MealSection
-                            key={meal.id}
-                            meal={meal}
-                            entries={dailyEntries.filter(
-                                entry => entry.mealType === meal.id
-                            )}
+                {loading ? (
+                    <ActivityIndicator
+                        size="large"
+                        color={colors.primary}
+                        style={{ marginVertical: 30 }}
+                    />
+                ) : error ? (
+                    <Text
+                        style={{
+                            color: colors.error,
+                            textAlign: 'center',
+                            marginVertical: 20,
+                        }}
+                    >
+                        Unable to load your food diary.
+                    </Text>
+                ) : (
+                    <>
+                        <CaloriesSummary
+                            nutrition={totalNutrition}
                             dailyGoal={dailyGoal}
                             colors={colors}
                             styles={styles}
-                            onAdd={handleAddFood}
-                            onEdit={handleEditFood}
-                            onDelete={deleteFood}
                         />
-                    ))}
 
-                </View>
+                        <Text style={styles.sectionTitle}>
+                            Meals
+                        </Text>
+
+                        <View style={styles.mealList}>
+
+                            {MEAL_TYPES.map(meal => (
+                                <MealSection
+                                    key={meal.id}
+                                    meal={meal}
+                                    entries={dailyEntries.filter(
+                                        entry => entry.mealType === meal.id
+                                    )}
+                                    dailyGoal={dailyGoal}
+                                    colors={colors}
+                                    styles={styles}
+                                    onAdd={handleAddFood}
+                                    onEdit={handleEditFood}
+                                    onDelete={handleDeleteFood}
+                                />
+                            ))}
+
+                        </View>
+                    </>
+                )}
 
             </ScrollView>
 
@@ -213,6 +325,7 @@ export default function DiaryBtnScreen({ navigation }) {
                     }
                     initialMealType={editingFood.mealType}
                     isEditing={true}
+                    isSaving={isSaving}
                     onClose={handleCloseEdit}
                     onConfirm={handleUpdateRecipe}
                 />

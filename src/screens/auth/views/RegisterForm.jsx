@@ -13,6 +13,7 @@ export default function RegisterForm({
     errors,
     onChange,
     onSubmit,
+    isSubmitting = false,
     colors,
     styles,
 }) {
@@ -69,8 +70,13 @@ export default function RegisterForm({
             />
 
             <AuthButton
-                title="Create account"
+                title={
+                    isSubmitting
+                        ? 'Creating account...'
+                        : 'Create account'
+                }
                 onPress={onSubmit}
+                disabled={isSubmitting}
                 styles={styles}
             />
         </View>

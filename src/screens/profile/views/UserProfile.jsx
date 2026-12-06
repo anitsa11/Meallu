@@ -1,4 +1,3 @@
-
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Pencil } from 'lucide-react-native';
 
@@ -8,8 +7,9 @@ export default function UserProfile({
     styles,
     onEditProfile,
 }) {
-    const initials = user.name
-        .trim()
+    const name = user.displayName?.trim() || 'Meallu User';
+
+    const initials = name
         .split(/\s+/)
         .slice(0, 2)
         .map(word => word.charAt(0).toUpperCase())
@@ -24,7 +24,7 @@ export default function UserProfile({
             </View>
 
             <Text style={styles.profileName}>
-                {user.name}
+                {name}
             </Text>
 
             <Text style={styles.profileSubtitle}>

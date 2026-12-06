@@ -8,6 +8,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { UserRoundPlus } from 'lucide-react-native';
 
 import { useTheme } from '../../theme/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
+
 import { createAuthStyles } from '../../components/auth/authStyles';
 
 import AuthHeader from './views/AuthHeader';
@@ -16,6 +18,8 @@ import AuthFooter from './views/AuthFooter';
 
 export default function RegisterScreen({ navigation }) {
     const { colors } = useTheme();
+    const { register } = useAuth();
+
     const styles = createAuthStyles(colors);
 
     const [values, setValues] = useState({
@@ -26,6 +30,7 @@ export default function RegisterScreen({ navigation }) {
     });
 
     const [errors, setErrors] = useState({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     function handleChange(field, value) {
         setValues(previous => ({
@@ -39,7 +44,11 @@ export default function RegisterScreen({ navigation }) {
         }));
     }
 
-    function handleRegister() {
+    async function handleRegister() {
+        if (isSubmitting) {
+            return;
+        }
+
         const newErrors = {};
 
         if (!values.name.trim()) {
@@ -79,10 +88,74 @@ export default function RegisterScreen({ navigation }) {
             return;
         }
 
-        Alert.alert(
-            'Form validated',
-            'Registration will be connected later.'
-        );
+        setIsSubmitting(true);
+
+        try {
+            await register(
+                values.name,
+                values.email,
+                values.password
+            );
+
+            Alert.alert(
+                'Registration successful',
+                'Welcome to Meallu!',
+                [
+                    {
+                        text: 'Continue',
+                        onPress: () => navigation.popToTop(),
+                    },
+                ]
+            );
+
+        } catch (error) {
+
+            console.log('Firebase error code:', error.code);
+            console.log('Firebase error message:', error.message);
+
+            switch (error.code) {
+                case 'auth/email-already-in-use':
+                    setErrors({
+                        email: 'This email is already registered',
+                    });
+                    break;
+
+                case 'auth/invalid-email':
+                    setErrors({
+                        email: 'Enter a valid email address',
+                    });
+                    break;
+
+                case 'auth/weak-password':
+                    setErrors({
+                        password: 'Please choose a stronger password',
+                    });
+                    break;
+
+                case 'auth/network-request-failed':
+                    Alert.alert(
+                        'Connection error',
+                        'Please check your internet connection.'
+                    );
+                    break;
+
+                case 'auth/too-many-requests':
+                    Alert.alert(
+                        'Too many requests',
+                        'Please try again later.'
+                    );
+                    break;
+
+                default:
+                    Alert.alert(
+                        'Registration failed',
+                        'Something went wrong. Please try again.'
+                    );
+            }
+
+        } finally {
+            setIsSubmitting(false);
+        }
     }
 
     return (
@@ -115,6 +188,7 @@ export default function RegisterScreen({ navigation }) {
                     errors={errors}
                     onChange={handleChange}
                     onSubmit={handleRegister}
+                    isSubmitting={isSubmitting}
                     colors={colors}
                     styles={styles}
                 />
@@ -129,6 +203,5 @@ export default function RegisterScreen({ navigation }) {
                 />
             </KeyboardAwareScrollView>
         </SafeAreaView>
-
     );
 }

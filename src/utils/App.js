@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 
 import { ThemeProvider, useTheme } from '../theme/ThemeContext';
+import { AuthProvider } from '../context/AuthContext';
 import { CalendarProvider } from '../context/CalendarContext';
 import { DiaryProvider } from '../screens/diary/DiaryContext';
 import { RecipesProvider } from '../context/RecipesContext';
@@ -26,23 +27,27 @@ export default function App() {
 
             <ThemeProvider>
 
-                <CalendarProvider>
+                <AuthProvider>
 
-                    <DiaryProvider>
+                    <CalendarProvider>
 
-                        <RecipesProvider>
+                        <DiaryProvider>
 
-                            <NavigationContainer>
-                                <TabNavigator />
-                            </NavigationContainer>
+                            <RecipesProvider>
 
-                            <ThemedStatusBar />
+                                <NavigationContainer>
+                                    <TabNavigator />
+                                </NavigationContainer>
 
-                        </RecipesProvider>
+                                <ThemedStatusBar />
 
-                    </DiaryProvider>
+                            </RecipesProvider>
 
-                </CalendarProvider>
+                        </DiaryProvider>
+
+                    </CalendarProvider>
+
+                </AuthProvider>
 
             </ThemeProvider>
 

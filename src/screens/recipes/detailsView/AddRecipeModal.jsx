@@ -5,6 +5,7 @@ import {
     View,
     Text,
     TouchableOpacity,
+    ActivityIndicator,
 } from 'react-native';
 
 import {
@@ -37,6 +38,7 @@ export default function AddRecipeModal({
     initialDate,
     initialMealType = 'lunch',
     isEditing = false,
+    isSaving = false,
     onClose,
     onConfirm,
 }) {
@@ -116,9 +118,21 @@ export default function AddRecipeModal({
         setServings(previous => previous + 1);
     }
 
+    // Close modal
+
+    function handleClose() {
+        if (!isSaving) {
+            onClose();
+        }
+    }
+
     // Confirm
 
     function handleConfirm() {
+        if (isSaving) {
+            return;
+        }
+
         onConfirm({
             date,
             mealType,
@@ -135,14 +149,15 @@ export default function AddRecipeModal({
             visible={visible}
             transparent
             animationType="slide"
-            onRequestClose={onClose}
+            onRequestClose={handleClose}
         >
             <View style={styles.overlay}>
 
                 <TouchableOpacity
                     style={styles.backdrop}
                     activeOpacity={1}
-                    onPress={onClose}
+                    onPress={handleClose}
+                    disabled={isSaving}
                 />
 
                 <View style={styles.container}>
@@ -159,7 +174,10 @@ export default function AddRecipeModal({
                                 : 'Add to diary'}
                         </Text>
 
-                        <TouchableOpacity onPress={onClose}>
+                        <TouchableOpacity
+                            onPress={handleClose}
+                            disabled={isSaving}
+                        >
                             <X
                                 size={22}
                                 color={colors.text}
@@ -188,6 +206,7 @@ export default function AddRecipeModal({
                             <TouchableOpacity
                                 style={styles.controlButton}
                                 onPress={() => changeDate(-1)}
+                                disabled={isSaving}
                             >
                                 <ChevronLeft
                                     size={18}
@@ -202,6 +221,7 @@ export default function AddRecipeModal({
                             <TouchableOpacity
                                 style={styles.controlButton}
                                 onPress={() => changeDate(1)}
+                                disabled={isSaving}
                             >
                                 <ChevronRight
                                     size={18}
@@ -231,6 +251,7 @@ export default function AddRecipeModal({
                                         selected &&
                                             styles.selectedMeal,
                                     ]}
+                                    disabled={isSaving}
                                     onPress={() =>
                                         setMealType(meal.id)
                                     }
@@ -282,10 +303,10 @@ export default function AddRecipeModal({
                             <TouchableOpacity
                                 style={[
                                     styles.controlButton,
-                                    servings <= 1 &&
+                                    (servings <= 1 || isSaving) &&
                                         styles.disabledButton,
                                 ]}
-                                disabled={servings <= 1}
+                                disabled={servings <= 1 || isSaving}
                                 onPress={decreaseServings}
                             >
                                 <Minus
@@ -299,8 +320,12 @@ export default function AddRecipeModal({
                             </Text>
 
                             <TouchableOpacity
-                                style={styles.controlButton}
+                                style={[
+                                    styles.controlButton,
+                                    isSaving && styles.disabledButton,
+                                ]}
                                 onPress={increaseServings}
+                                disabled={isSaving}
                             >
                                 <Plus
                                     size={18}
@@ -329,18 +354,33 @@ export default function AddRecipeModal({
                     {/* Confirm button */}
 
                     <TouchableOpacity
-                        style={styles.addButton}
+                        style={[
+                            styles.addButton,
+                            isSaving && { opacity: 0.6 },
+                        ]}
                         onPress={handleConfirm}
+                        disabled={isSaving}
+                        activeOpacity={0.8}
                     >
-                        <ButtonIcon
-                            size={20}
-                            color={colors.buttonText}
-                        />
+
+                        {isSaving ? (
+                            <ActivityIndicator
+                                size="small"
+                                color={colors.buttonText}
+                            />
+                        ) : (
+                            <ButtonIcon
+                                size={20}
+                                color={colors.buttonText}
+                            />
+                        )}
 
                         <Text style={styles.addButtonText}>
-                            {isEditing
-                                ? 'Save changes'
-                                : 'Add to diary'}
+                            {isSaving
+                                ? 'Saving...'
+                                : isEditing
+                                    ? 'Save changes'
+                                    : 'Add to diary'}
                         </Text>
 
                     </TouchableOpacity>

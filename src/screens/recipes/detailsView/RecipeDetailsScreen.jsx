@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../theme/ThemeContext';
 import { useRecipes } from '../../../context/RecipesContext';
 import { useCalendarContext } from '../../../context/CalendarContext';
+import { useAuth } from '../../../context/AuthContext';
 import { useDiary } from '../../diary/DiaryContext';
 
 // Styles
@@ -38,6 +39,8 @@ export default function RecipeDetailsScreen({
     route,
 }) {
     const { colors } = useTheme();
+
+    const { user } = useAuth();
 
     const {
         recipes,
@@ -84,6 +87,8 @@ export default function RecipeDetailsScreen({
     const [servings, setServings] = useState(1);
 
     const [modalVisible, setModalVisible] = useState(false);
+
+    const [isSaving, setIsSaving] = useState(false);
 
     // Loading, error and missing recipe
 
@@ -143,11 +148,24 @@ export default function RecipeDetailsScreen({
     // Modal handlers
 
     function handleAddToDiary() {
-        setModalVisible(true);
+        if (!user) {
+            Alert.alert(
+                'Login required',
+                'Please log in to add recipes to your diary.'
+            );
+
+            return;
+        }
+
+        if (!isSaving) {
+            setModalVisible(true);
+        }
     }
 
     function handleCloseModal() {
-        setModalVisible(false);
+        if (!isSaving) {
+            setModalVisible(false);
+        }
     }
 
     // Date formatting
@@ -168,65 +186,93 @@ export default function RecipeDetailsScreen({
 
     // Add recipe to diary
 
-    function handleConfirmRecipe({
+    async function handleConfirmRecipe({
         date,
         mealType,
         servings,
     }) {
-        addFood({
-            type: 'recipe',
+        if (isSaving) {
+            return;
+        }
 
-            foodId: recipe.id,
+        if (!user) {
+            Alert.alert(
+                'Login required',
+                'Please log in to manage your food diary.'
+            );
 
-            date: formatDateKey(date),
+            return;
+        }
 
-            mealType,
+        setIsSaving(true);
 
-            name: recipe.title,
+        try {
+            await addFood({
+                type: 'recipe',
 
-            image: recipe.image,
+                foodId: recipe.id,
 
-            servings,
+                date: formatDateKey(date),
 
-            caloriesPerServing: recipe.calories,
+                mealType,
 
-            proteinPerServing: recipe.protein ?? null,
+                name: recipe.title,
 
-            carbsPerServing: recipe.carbs ?? null,
+                image: recipe.image ?? null,
 
-            fatsPerServing: recipe.fats ?? null,
-        });
+                servings,
 
-        // Synchronize calendar and diary
+                caloriesPerServing: recipe.calories ?? null,
 
-        setSelectedDate(date);
+                proteinPerServing: recipe.protein ?? null,
 
-        setModalVisible(false);
+                carbsPerServing: recipe.carbs ?? null,
 
-        // Navigation after adding
-
-        if (addToDiary) {
-            navigation.reset({
-                index: 0,
-                routes: [
-                    {
-                        name: 'RecipesMain',
-                        params: {
-                            addToDiary: false,
-                            selectedDate: null,
-                            mealType: null,
-                        },
-                    },
-                ],
+                fatsPerServing: recipe.fats ?? null,
             });
 
-            navigation.getParent()?.navigate('Diary');
+            // Synchronize calendar and diary
 
-        } else {
+            setSelectedDate(date);
+
+            setModalVisible(false);
+
+            // Navigation after adding
+
+            if (addToDiary) {
+                navigation.reset({
+                    index: 0,
+                    routes: [
+                        {
+                            name: 'RecipesMain',
+                            params: {
+                                addToDiary: false,
+                                selectedDate: null,
+                                mealType: null,
+                            },
+                        },
+                    ],
+                });
+
+                navigation.getParent()?.navigate('Diary');
+
+            } else {
+                Alert.alert(
+                    'Recipe added',
+                    `${recipe.title} has been added to your diary.`
+                );
+            }
+
+        } catch (error) {
+            console.error('Recipe saving error:', error);
+
             Alert.alert(
-                'Recipe added',
-                `${recipe.title} has been added to your diary.`
+                'Unable to save recipe',
+                'Something went wrong. Please try again.'
             );
+
+        } finally {
+            setIsSaving(false);
         }
     }
 
@@ -293,6 +339,7 @@ export default function RecipeDetailsScreen({
                 initialServings={servings}
                 initialDate={initialDate}
                 initialMealType={initialMealType}
+                isSaving={isSaving}
                 onClose={handleCloseModal}
                 onConfirm={handleConfirmRecipe}
             />

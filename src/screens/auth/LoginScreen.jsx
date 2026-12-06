@@ -8,6 +8,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LogIn } from 'lucide-react-native';
 
 import { useTheme } from '../../theme/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
+
 import { createAuthStyles } from '../../components/auth/authStyles';
 
 import AuthHeader from './views/AuthHeader';
@@ -16,6 +18,8 @@ import AuthFooter from './views/AuthFooter';
 
 export default function LoginScreen({ navigation }) {
     const { colors } = useTheme();
+    const { login } = useAuth();
+
     const styles = createAuthStyles(colors);
 
     const [values, setValues] = useState({
@@ -24,6 +28,7 @@ export default function LoginScreen({ navigation }) {
     });
 
     const [errors, setErrors] = useState({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     function handleChange(field, value) {
         setValues(previous => ({
@@ -37,7 +42,11 @@ export default function LoginScreen({ navigation }) {
         }));
     }
 
-    function handleLogin() {
+    async function handleLogin() {
+        if (isSubmitting) {
+            return;
+        }
+
         const newErrors = {};
 
         if (!values.email.trim()) {
@@ -60,10 +69,67 @@ export default function LoginScreen({ navigation }) {
             return;
         }
 
-        Alert.alert(
-            'Form validated',
-            'Authentication will be connected later.'
-        );
+        setIsSubmitting(true);
+
+        try {
+            await login(
+                values.email,
+                values.password
+            );
+
+            navigation.popToTop();
+
+        } catch (error) {
+
+            console.log('Firebase error code:', error.code);
+            console.log('Firebase error message:', error.message);
+
+            switch (error.code) {
+                case 'auth/invalid-credential':
+                case 'auth/user-not-found':
+                case 'auth/wrong-password':
+                    setErrors({
+                        password: 'Invalid email or password',
+                    });
+                    break;
+
+                case 'auth/invalid-email':
+                    setErrors({
+                        email: 'Enter a valid email address',
+                    });
+                    break;
+
+                case 'auth/user-disabled':
+                    Alert.alert(
+                        'Account disabled',
+                        'This account has been disabled.'
+                    );
+                    break;
+
+                case 'auth/network-request-failed':
+                    Alert.alert(
+                        'Connection error',
+                        'Please check your internet connection.'
+                    );
+                    break;
+
+                case 'auth/too-many-requests':
+                    Alert.alert(
+                        'Too many requests',
+                        'Please try again later.'
+                    );
+                    break;
+
+                default:
+                    Alert.alert(
+                        'Login failed',
+                        'Something went wrong. Please try again.'
+                    );
+            }
+
+        } finally {
+            setIsSubmitting(false);
+        }
     }
 
     function handleForgotPassword() {
@@ -88,7 +154,6 @@ export default function LoginScreen({ navigation }) {
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="none"
                 showsVerticalScrollIndicator={false}
-
             >
                 <AuthHeader
                     title="Welcome back!"
@@ -105,6 +170,7 @@ export default function LoginScreen({ navigation }) {
                     onChange={handleChange}
                     onSubmit={handleLogin}
                     onForgotPassword={handleForgotPassword}
+                    isSubmitting={isSubmitting}
                     colors={colors}
                     styles={styles}
                 />

@@ -10,6 +10,7 @@ import {
     KeyboardAvoidingView,
     Platform,
     Alert,
+    ActivityIndicator,
 } from 'react-native';
 
 import {
@@ -26,6 +27,7 @@ import {
 import { useTheme } from '../../theme/ThemeContext';
 import { useDiary } from './DiaryContext';
 import { useCalendarContext } from '../../context/CalendarContext';
+import { useAuth } from '../../context/AuthContext';
 
 // Constants
 
@@ -45,6 +47,8 @@ export default function AddManualFoodModal({
     const { colors } = useTheme();
 
     const { addFood, updateFood } = useDiary();
+
+    const { user } = useAuth();
 
     const { setSelectedDate } = useCalendarContext();
 
@@ -70,6 +74,8 @@ export default function AddManualFoodModal({
     const [protein, setProtein] = useState('');
     const [carbs, setCarbs] = useState('');
     const [fats, setFats] = useState('');
+
+    const [isSaving, setIsSaving] = useState(false);
 
     const [selectedDate, setFoodDate] = useState(
         () => new Date()
@@ -279,9 +285,30 @@ export default function AddManualFoodModal({
         return true;
     }
 
+    // Close modal
+
+    function handleClose() {
+        if (!isSaving) {
+            onClose();
+        }
+    }
+
     // Add or update food
 
-    function handleSaveFood() {
+    async function handleSaveFood() {
+        if (isSaving) {
+            return;
+        }
+
+        if (!user) {
+            Alert.alert(
+                'Login required',
+                'Please log in to manage your food diary.'
+            );
+
+            return;
+        }
+
         if (!validateForm()) {
             return;
         }
@@ -306,23 +333,36 @@ export default function AddManualFoodModal({
             fatsPer100g: fatsValue,
         };
 
-        if (isEditing) {
-            updateFood(editingFood.id, foodData);
-        } else {
-            addFood(foodData);
+        setIsSaving(true);
+
+        try {
+            if (isEditing) {
+                await updateFood(editingFood.id, foodData);
+            } else {
+                await addFood(foodData);
+            }
+
+            setSelectedDate(selectedDate);
+
+            onClose();
+
+            Alert.alert(
+                isEditing ? 'Food updated' : 'Food added',
+
+                isEditing
+                    ? 'Your changes have been saved.'
+                    : `${name.trim()} has been added to your diary.`
+            );
+        } catch (error) {
+            console.error('Food saving error:', error);
+
+            Alert.alert(
+                'Unable to save food',
+                'Something went wrong. Please try again.'
+            );
+        } finally {
+            setIsSaving(false);
         }
-
-        setSelectedDate(selectedDate);
-
-        onClose();
-
-        Alert.alert(
-            isEditing ? 'Food updated' : 'Food added',
-
-            isEditing
-                ? 'Your changes have been saved.'
-                : `${name.trim()} has been added to your diary.`
-        );
     }
 
     // Button icon
@@ -334,7 +374,7 @@ export default function AddManualFoodModal({
             visible={visible}
             transparent
             animationType="slide"
-            onRequestClose={onClose}
+            onRequestClose={handleClose}
         >
             <KeyboardAvoidingView
                 style={styles.overlay}
@@ -348,7 +388,8 @@ export default function AddManualFoodModal({
                 <TouchableOpacity
                     style={styles.backdrop}
                     activeOpacity={1}
-                    onPress={onClose}
+                    onPress={handleClose}
+                    disabled={isSaving}
                 />
 
                 <View style={styles.container}>
@@ -365,7 +406,10 @@ export default function AddManualFoodModal({
                                 : 'Add food manually'}
                         </Text>
 
-                        <TouchableOpacity onPress={onClose}>
+                        <TouchableOpacity
+                            onPress={handleClose}
+                            disabled={isSaving}
+                        >
                             <X
                                 size={24}
                                 color={colors.textSecondary}
@@ -389,6 +433,7 @@ export default function AddManualFoodModal({
                                 {isEditing ? (
                                     <TouchableOpacity
                                         onPress={() => changeDate(-1)}
+                                        disabled={isSaving}
                                         accessibilityLabel="Previous day"
                                         accessibilityRole="button"
                                     >
@@ -411,6 +456,7 @@ export default function AddManualFoodModal({
                                 {isEditing && (
                                     <TouchableOpacity
                                         onPress={() => changeDate(1)}
+                                        disabled={isSaving}
                                         accessibilityLabel="Next day"
                                         accessibilityRole="button"
                                     >
@@ -425,7 +471,7 @@ export default function AddManualFoodModal({
 
                             <TouchableOpacity
                                 style={styles.infoItem}
-                                disabled={!isEditing}
+                                disabled={!isEditing || isSaving}
                                 onPress={changeMealType}
                                 accessibilityRole="button"
                                 accessibilityLabel="Change meal type"
@@ -465,6 +511,7 @@ export default function AddManualFoodModal({
                                 style={styles.input}
                                 value={name}
                                 onChangeText={setName}
+                                editable={!isSaving}
                                 placeholder="e.g. Avocado"
                                 placeholderTextColor={
                                     colors.textSecondary
@@ -488,6 +535,7 @@ export default function AddManualFoodModal({
                                     style={styles.input}
                                     value={quantity}
                                     onChangeText={setQuantity}
+                                    editable={!isSaving}
                                     keyboardType="decimal-pad"
                                     placeholder="100"
                                     placeholderTextColor={
@@ -507,6 +555,7 @@ export default function AddManualFoodModal({
                                     style={styles.input}
                                     value={calories}
                                     onChangeText={setCalories}
+                                    editable={!isSaving}
                                     keyboardType="decimal-pad"
                                     placeholder="kcal"
                                     placeholderTextColor={
@@ -544,6 +593,7 @@ export default function AddManualFoodModal({
                                     style={styles.input}
                                     value={protein}
                                     onChangeText={setProtein}
+                                    editable={!isSaving}
                                     keyboardType="decimal-pad"
                                     placeholder="—"
                                     placeholderTextColor={
@@ -563,6 +613,7 @@ export default function AddManualFoodModal({
                                     style={styles.input}
                                     value={carbs}
                                     onChangeText={setCarbs}
+                                    editable={!isSaving}
                                     keyboardType="decimal-pad"
                                     placeholder="—"
                                     placeholderTextColor={
@@ -582,6 +633,7 @@ export default function AddManualFoodModal({
                                     style={styles.input}
                                     value={fats}
                                     onChangeText={setFats}
+                                    editable={!isSaving}
                                     keyboardType="decimal-pad"
                                     placeholder="—"
                                     placeholderTextColor={
@@ -610,20 +662,33 @@ export default function AddManualFoodModal({
                         {/* Save button */}
 
                         <TouchableOpacity
-                            style={styles.addButton}
+                            style={[
+                                styles.addButton,
+                                isSaving && { opacity: 0.6 },
+                            ]}
                             onPress={handleSaveFood}
+                            disabled={isSaving}
                             activeOpacity={0.8}
                         >
 
-                            <ButtonIcon
-                                size={20}
-                                color={colors.buttonText}
-                            />
+                            {isSaving ? (
+                                <ActivityIndicator
+                                    size="small"
+                                    color={colors.buttonText}
+                                />
+                            ) : (
+                                <ButtonIcon
+                                    size={20}
+                                    color={colors.buttonText}
+                                />
+                            )}
 
                             <Text style={styles.addButtonText}>
-                                {isEditing
-                                    ? 'Save changes'
-                                    : 'Add to diary'}
+                                {isSaving
+                                    ? 'Saving...'
+                                    : isEditing
+                                        ? 'Save changes'
+                                        : 'Add to diary'}
                             </Text>
 
                         </TouchableOpacity>
