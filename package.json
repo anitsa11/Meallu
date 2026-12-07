@@ -26,7 +26,17 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16"
+  },
+  "jest": {
+    "preset": "jest-expo"
+  }
 }

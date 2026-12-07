@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1796665765211" clover="3.2.0">
+  <project timestamp="1796665765211" name="All files">
+    <metrics statements="84" coveredstatements="84" conditionals="44" coveredconditionals="43" methods="31" coveredmethods="31" elements="159" coveredelements="158" complexity="0" loc="84" ncloc="84" packages="3" files="4" classes="4"/>
+    <package name="screens.diary">
+      <metrics statements="19" coveredstatements="19" conditionals="22" coveredconditionals="21" methods="10" coveredmethods="10"/>
+      <file name="diaryCalculations.js" path="C:\Users\Asus\Documents\GitHub\Meallu\src\screens\diary\diaryCalculations.js">
+        <metrics statements="17" coveredstatements="17" conditionals="22" coveredconditionals="21" methods="10" coveredmethods="10"/>
+        <line num="4" count="122" type="cond" truecount="4" falsecount="0"/>
+        <line num="5" count="86" type="stmt"/>
+        <line num="8" count="36" type="stmt"/>
+        <line num="14" count="50" type="cond" truecount="4" falsecount="0"/>
+        <line num="15" count="31" type="stmt"/>
+        <line num="18" count="19" type="stmt"/>
+        <line num="24" count="42" type="cond" truecount="2" falsecount="0"/>
+        <line num="25" count="12" type="stmt"/>
+        <line num="45" count="30" type="stmt"/>
+        <line num="68" count="3" type="stmt"/>
+        <line num="70" count="3" type="stmt"/>
+        <line num="72" count="3" type="stmt"/>
+        <line num="81" count="10" type="stmt"/>
+        <line num="98" count="1" type="stmt"/>
+        <line num="104" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="110" count="2" type="stmt"/>
+        <line num="116" count="2" type="stmt"/>
+      </file>
+      <file name="diaryConstants.js" path="C:\Users\Asus\Documents\GitHub\Meallu\src\screens\diary\diaryConstants.js">
+        <metrics statements="2" coveredstatements="2" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="3" count="1" type="stmt"/>
+        <line num="5" count="1" type="stmt"/>
+      </file>
+    </package>
+    <package name="screens.statistics">
+      <metrics statements="50" coveredstatements="50" conditionals="10" coveredconditionals="10" methods="18" coveredmethods="18"/>
+      <file name="statisticsCalculations.js" path="C:\Users\Asus\Documents\GitHub\Meallu\src\screens\statistics\statisticsCalculations.js">
+        <metrics statements="50" coveredstatements="50" conditionals="10" coveredconditionals="10" methods="18" coveredmethods="18"/>
+        <line num="7" count="15" type="stmt"/>
+        <line num="9" count="15" type="stmt"/>
+        <line num="13" count="15" type="stmt"/>
+        <line num="17" count="15" type="stmt"/>
+        <line num="23" count="2" type="stmt"/>
+        <line num="25" count="2" type="stmt"/>
+        <line num="27" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="29" count="2" type="stmt"/>
+        <line num="30" count="2" type="stmt"/>
+        <line num="32" count="2" type="stmt"/>
+        <line num="34" count="2" type="stmt"/>
+        <line num="35" count="2" type="stmt"/>
+        <line num="37" count="2" type="stmt"/>
+        <line num="43" count="2" type="stmt"/>
+        <line num="49" count="2" type="stmt"/>
+        <line num="59" count="2" type="stmt"/>
+        <line num="65" count="2" type="stmt"/>
+        <line num="66" count="2" type="stmt"/>
+        <line num="68" count="2" type="stmt"/>
+        <line num="69" count="8" type="cond" truecount="2" falsecount="0"/>
+        <line num="77" count="30" type="stmt"/>
+        <line num="78" count="37" type="stmt"/>
+        <line num="80" count="37" type="cond" truecount="2" falsecount="0"/>
+        <line num="87" count="8" type="stmt"/>
+        <line num="88" count="16" type="stmt"/>
+        <line num="91" count="8" type="stmt"/>
+        <line num="97" count="4" type="stmt"/>
+        <line num="99" count="4" type="cond" truecount="2" falsecount="0"/>
+        <line num="100" count="2" type="stmt"/>
+        <line num="103" count="2" type="stmt"/>
+        <line num="111" count="4" type="stmt"/>
+        <line num="113" count="8" type="stmt"/>
+        <line num="117" count="4" type="stmt"/>
+        <line num="123" count="1" type="stmt"/>
+        <line num="125" count="1" type="stmt"/>
+        <line num="127" count="1" type="stmt"/>
+        <line num="128" count="3" type="stmt"/>
+        <line num="130" count="3" type="stmt"/>
+        <line num="131" count="12" type="stmt"/>
+        <line num="134" count="3" type="stmt"/>
+        <line num="151" count="3" type="stmt"/>
+        <line num="156" count="1" type="stmt"/>
+        <line num="162" count="4" type="stmt"/>
+        <line num="164" count="4" type="stmt"/>
+        <line num="165" count="16" type="stmt"/>
+        <line num="166" count="32" type="stmt"/>
+        <line num="169" count="16" type="stmt"/>
+        <line num="171" count="16" type="cond" truecount="2" falsecount="0"/>
+        <line num="177" count="16" type="stmt"/>
+        <line num="190" count="2" type="stmt"/>
+      </file>
+    </package>
+    <package name="utils">
+      <metrics statements="15" coveredstatements="15" conditionals="12" coveredconditionals="12" methods="3" coveredmethods="3"/>
+      <file name="recipeMapper.js" path="C:\Users\Asus\Documents\GitHub\Meallu\src\utils\recipeMapper.js">
+        <metrics statements="15" coveredstatements="15" conditionals="12" coveredconditionals="12" methods="3" coveredmethods="3"/>
+        <line num="2" count="15" type="stmt"/>
+        <line num="3" count="15" type="cond" truecount="2" falsecount="0"/>
+        <line num="5" count="15" type="cond" truecount="2" falsecount="0"/>
+        <line num="6" count="1" type="stmt"/>
+        <line num="9" count="14" type="cond" truecount="2" falsecount="0"/>
+        <line num="10" count="1" type="stmt"/>
+        <line num="13" count="13" type="cond" truecount="2" falsecount="0"/>
+        <line num="14" count="1" type="stmt"/>
+        <line num="17" count="12" type="cond" truecount="2" falsecount="0"/>
+        <line num="18" count="1" type="stmt"/>
+        <line num="21" count="11" type="cond" truecount="2" falsecount="0"/>
+        <line num="22" count="1" type="stmt"/>
+        <line num="25" count="10" type="stmt"/>
+        <line num="29" count="15" type="stmt"/>
+        <line num="48" count="45" type="stmt"/>
+      </file>
+    </package>
+  </project>
+</coverage>
