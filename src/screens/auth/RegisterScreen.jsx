@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Keyboard } from 'react-native';
 import {
     KeyboardAwareScrollView
 } from 'react-native-keyboard-aware-scroll-view';
@@ -18,7 +18,11 @@ import AuthFooter from './views/AuthFooter';
 
 export default function RegisterScreen({ navigation }) {
     const { colors } = useTheme();
-    const { register } = useAuth();
+
+    const {
+        register,
+        requiresPasswordLogin
+    } = useAuth();
 
     const styles = createAuthStyles(colors);
 
@@ -32,6 +36,25 @@ export default function RegisterScreen({ navigation }) {
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    // Back navigation
+
+    function handleBack() {
+        if (isSubmitting) {
+            return;
+        }
+
+        if (requiresPasswordLogin) {
+            navigation.replace('Login');
+            return;
+        }
+
+        if (navigation.canGoBack()) {
+            navigation.goBack();
+        }
+    }
+
+    // Form changes
+
     function handleChange(field, value) {
         setValues(previous => ({
             ...previous,
@@ -43,6 +66,8 @@ export default function RegisterScreen({ navigation }) {
             [field]: '',
         }));
     }
+
+    // Register
 
     async function handleRegister() {
         if (isSubmitting) {
@@ -88,6 +113,8 @@ export default function RegisterScreen({ navigation }) {
             return;
         }
 
+        Keyboard.dismiss();
+
         setIsSubmitting(true);
 
         try {
@@ -97,22 +124,28 @@ export default function RegisterScreen({ navigation }) {
                 values.password
             );
 
-            Alert.alert(
-                'Registration successful',
-                'Welcome to Meallu!',
-                [
-                    {
-                        text: 'Continue',
-                        onPress: () => navigation.popToTop(),
-                    },
-                ]
-            );
+            if (requiresPasswordLogin) {
+
+                Alert.alert(
+                    'Registration successful',
+                    'Welcome to Meallu!'
+                );
+
+            } else {
+
+                Alert.alert(
+                    'Registration successful',
+                    'Welcome to Meallu!',
+                    [
+                        {
+                            text: 'Continue',
+                            onPress: () => navigation.popToTop(),
+                        },
+                    ]
+                );
+            }
 
         } catch (error) {
-
-            console.log('Firebase error code:', error.code);
-            console.log('Firebase error message:', error.message);
-
             switch (error.code) {
                 case 'auth/email-already-in-use':
                     setErrors({
@@ -158,6 +191,14 @@ export default function RegisterScreen({ navigation }) {
         }
     }
 
+    // Login navigation
+
+    function handleLogin() {
+        if (!isSubmitting) {
+            navigation.replace('Login');
+        }
+    }
+
     return (
         <SafeAreaView
             style={styles.container}
@@ -178,7 +219,7 @@ export default function RegisterScreen({ navigation }) {
                     title="Create your account"
                     subtitle="Start building healthier habits with Meallu."
                     icon={UserRoundPlus}
-                    onBack={() => navigation.goBack()}
+                    onBack={handleBack}
                     colors={colors}
                     styles={styles}
                 />
@@ -196,11 +237,10 @@ export default function RegisterScreen({ navigation }) {
                 <AuthFooter
                     text="Already have an account?"
                     linkText="Log in"
-                    onPress={() =>
-                        navigation.replace('Login')
-                    }
+                    onPress={handleLogin}
                     styles={styles}
                 />
+
             </KeyboardAwareScrollView>
         </SafeAreaView>
     );

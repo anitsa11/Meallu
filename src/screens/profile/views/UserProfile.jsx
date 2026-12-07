@@ -1,10 +1,18 @@
-import { View, Text, TouchableOpacity } from 'react-native';
-import { Pencil } from 'lucide-react-native';
+import {
+    View,
+    Text,
+    TouchableOpacity,
+    Image
+} from 'react-native';
+
+import { Pencil, Camera } from 'lucide-react-native';
 
 export default function UserProfile({
     user,
     colors,
     styles,
+    photoUri,
+    onChangePhoto,
     onEditProfile,
 }) {
     const name = user.displayName?.trim() || 'Meallu User';
@@ -17,11 +25,42 @@ export default function UserProfile({
 
     return (
         <View style={styles.profileCard}>
-            <View style={styles.avatar}>
-                <Text style={styles.avatarInitials}>
-                    {initials}
-                </Text>
-            </View>
+
+            {/* Profile photo */}
+
+            <TouchableOpacity
+                style={styles.avatarContainer}
+                onPress={onChangePhoto}
+                activeOpacity={0.8}
+                accessibilityLabel="Change profile photo"
+                accessibilityRole="button"
+            >
+                <View style={styles.avatar}>
+
+                    {photoUri ? (
+                        <Image
+                            source={{ uri: photoUri }}
+                            style={styles.avatarImage}
+                            resizeMode="cover"
+                        />
+                    ) : (
+                        <Text style={styles.avatarInitials}>
+                            {initials}
+                        </Text>
+                    )}
+
+                </View>
+
+                <View style={styles.cameraBadge}>
+                    <Camera
+                        size={16}
+                        color={colors.buttonText}
+                    />
+                </View>
+
+            </TouchableOpacity>
+
+            {/* User information */}
 
             <Text style={styles.profileName}>
                 {name}
@@ -30,6 +69,8 @@ export default function UserProfile({
             <Text style={styles.profileSubtitle}>
                 {user.email}
             </Text>
+
+            {/* Edit profile */}
 
             <TouchableOpacity
                 style={styles.editProfileButton}
@@ -44,6 +85,7 @@ export default function UserProfile({
                     Edit profile
                 </Text>
             </TouchableOpacity>
+
         </View>
     );
 }

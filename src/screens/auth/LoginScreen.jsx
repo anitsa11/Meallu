@@ -19,7 +19,11 @@ import ForgotPasswordModal from './forgotPassword/ForgotPasswordModal';
 
 export default function LoginScreen({ navigation }) {
     const { colors } = useTheme();
-    const { login } = useAuth();
+
+    const {
+        login,
+        requiresPasswordLogin
+    } = useAuth();
 
     const styles = createAuthStyles(colors);
 
@@ -33,6 +37,20 @@ export default function LoginScreen({ navigation }) {
 
     const [forgotPasswordVisible, setForgotPasswordVisible] = useState(false);
 
+    // Back navigation
+
+    function handleBack() {
+        if (isSubmitting || requiresPasswordLogin) {
+            return;
+        }
+
+        if (navigation.canGoBack()) {
+            navigation.goBack();
+        }
+    }
+
+    // Form changes
+
     function handleChange(field, value) {
         setValues(previous => ({
             ...previous,
@@ -44,6 +62,8 @@ export default function LoginScreen({ navigation }) {
             [field]: '',
         }));
     }
+
+    // Login
 
     async function handleLogin() {
         if (isSubmitting) {
@@ -72,6 +92,8 @@ export default function LoginScreen({ navigation }) {
             return;
         }
 
+        Keyboard.dismiss();
+
         setIsSubmitting(true);
 
         try {
@@ -80,12 +102,16 @@ export default function LoginScreen({ navigation }) {
                 values.password
             );
 
-            navigation.popToTop();
+            // Normal login navigation
+
+            if (!requiresPasswordLogin) {
+                navigation.popToTop();
+            }
+
+            // After biometric password login,
+            // TabNavigator restores the main navigation.
 
         } catch (error) {
-
-            console.log('Firebase error code:', error.code);
-            console.log('Firebase error message:', error.message);
 
             switch (error.code) {
                 case 'auth/invalid-credential':
@@ -151,6 +177,14 @@ export default function LoginScreen({ navigation }) {
         setForgotPasswordVisible(false);
     }
 
+    // Register navigation
+
+    function handleRegister() {
+        if (!isSubmitting) {
+            navigation.replace('Register');
+        }
+    }
+
     return (
         <SafeAreaView
             style={styles.container}
@@ -171,7 +205,11 @@ export default function LoginScreen({ navigation }) {
                     title="Welcome back!"
                     subtitle="Log in to continue your nutrition journey."
                     icon={LogIn}
-                    onBack={() => navigation.goBack()}
+                    onBack={
+                        requiresPasswordLogin
+                            ? undefined
+                            : handleBack
+                    }
                     colors={colors}
                     styles={styles}
                 />
@@ -190,9 +228,7 @@ export default function LoginScreen({ navigation }) {
                 <AuthFooter
                     text="Don't have an account?"
                     linkText="Sign up"
-                    onPress={() =>
-                        navigation.replace('Register')
-                    }
+                    onPress={handleRegister}
                     styles={styles}
                 />
 

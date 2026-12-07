@@ -11,17 +11,26 @@ export default function AuthHeader({
 }) {
     return (
         <View style={styles.header}>
+
+            {/* Top bar */}
+
             <View style={styles.topBar}>
-                <TouchableOpacity
-                    style={styles.backButton}
-                    onPress={onBack}
-                    accessibilityLabel="Go back"
-                >
-                    <ArrowLeft
-                        size={22}
-                        color={colors.primary}
-                    />
-                </TouchableOpacity>
+
+                {onBack ? (
+                    <TouchableOpacity
+                        style={styles.backButton}
+                        onPress={onBack}
+                        accessibilityLabel="Go back"
+                        accessibilityRole="button"
+                    >
+                        <ArrowLeft
+                            size={22}
+                            color={colors.primary}
+                        />
+                    </TouchableOpacity>
+                ) : (
+                    <View style={styles.backButton} />
+                )}
 
                 <View style={styles.brand}>
                     <Leaf size={22} color={colors.primary} />
@@ -30,7 +39,10 @@ export default function AuthHeader({
                         meallu.
                     </Text>
                 </View>
+
             </View>
+
+            {/* Heading */}
 
             <View style={styles.heading}>
                 <View style={styles.headingIcon}>
@@ -45,6 +57,7 @@ export default function AuthHeader({
                     {subtitle}
                 </Text>
             </View>
+
         </View>
     );
 }

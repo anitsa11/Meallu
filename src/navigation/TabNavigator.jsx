@@ -7,6 +7,8 @@ import HomeScreen from '../screens/DiaryScreen';
 import CalendarScreen from '../screens/calendar/CalendarScreen';
 import DiaryBtnScreen from '../screens/diary/DiaryBtnScreen';
 import StatisticsScreen from '../screens/statistics/StatisticsScreen';
+import LoginScreen from '../screens/auth/LoginScreen';
+import RegisterScreen from '../screens/auth/RegisterScreen';
 
 // Navigators
 
@@ -59,24 +61,52 @@ function MainTabs() {
 
 // Main navigation
 
-export default function TabNavigator() {
+export default function TabNavigator({
+    requiresPasswordLogin = false
+}) {
     return (
         <Stack.Navigator
-            initialRouteName="MainTabs"
+            initialRouteName={
+                requiresPasswordLogin ? 'Login' : 'MainTabs'
+            }
             screenOptions={{
                 headerShown: false,
                 animation: 'slide_from_right',
             }}
         >
-            <Stack.Screen
-                name="MainTabs"
-                component={MainTabs}
-            />
+            {requiresPasswordLogin ? (
 
-            <Stack.Screen
-                name="Statistics"
-                component={StatisticsScreen}
-            />
+                <Stack.Group navigationKey="password">
+
+                    <Stack.Screen
+                        name="Login"
+                        component={LoginScreen}
+                    />
+
+                    <Stack.Screen
+                        name="Register"
+                        component={RegisterScreen}
+                    />
+
+                </Stack.Group>
+
+            ) : (
+
+                <Stack.Group navigationKey="main">
+
+                    <Stack.Screen
+                        name="MainTabs"
+                        component={MainTabs}
+                    />
+
+                    <Stack.Screen
+                        name="Statistics"
+                        component={StatisticsScreen}
+                    />
+
+                </Stack.Group>
+
+            )}
         </Stack.Navigator>
     );
 }

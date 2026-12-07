@@ -1,4 +1,3 @@
-
 import { StyleSheet } from 'react-native';
 
 export function createProfileStyles(colors) {
@@ -33,6 +32,14 @@ export function createProfileStyles(colors) {
             gap: 12,
         },
 
+        // Profile avatar
+
+        avatarContainer: {
+            position: 'relative',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+
         avatar: {
             width: 88,
             height: 88,
@@ -41,6 +48,7 @@ export function createProfileStyles(colors) {
             alignItems: 'center',
             justifyContent: 'center',
             marginBottom: 4,
+            overflow: 'hidden',
         },
 
         avatarInitials: {
@@ -48,6 +56,28 @@ export function createProfileStyles(colors) {
             fontWeight: '600',
             color: colors.primary,
         },
+
+        avatarImage: {
+            width: '100%',
+            height: '100%',
+            borderRadius: 44,
+        },
+
+        cameraBadge: {
+            position: 'absolute',
+            right: -3,
+            bottom: 0,
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            backgroundColor: colors.primary,
+            borderWidth: 3,
+            borderColor: colors.background,
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+
+        // Profile information
 
         profileName: {
             fontSize: 23,
@@ -63,6 +93,8 @@ export function createProfileStyles(colors) {
             lineHeight: 21,
             paddingHorizontal: 16,
         },
+
+        // Authentication buttons
 
         authButtons: {
             width: '100%',
@@ -99,6 +131,8 @@ export function createProfileStyles(colors) {
             color: colors.primary,
         },
 
+        // Edit profile
+
         editProfileButton: {
             flexDirection: 'row',
             alignItems: 'center',
@@ -109,6 +143,8 @@ export function createProfileStyles(colors) {
             borderRadius: 12,
             backgroundColor: colors.primaryLight,
         },
+
+        // Profile menu
 
         menuCard: {
             backgroundColor: colors.surface,
@@ -147,6 +183,8 @@ export function createProfileStyles(colors) {
             backgroundColor: colors.border,
             marginLeft: 52,
         },
+
+        // Version
 
         versionText: {
             fontSize: 12,

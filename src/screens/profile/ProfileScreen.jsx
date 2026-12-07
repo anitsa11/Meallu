@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Text, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,12 +10,18 @@ import {
     Palette,
     Info,
     LogOut,
+    ShieldCheck,
 } from 'lucide-react-native';
 
 // Context
 
 import { useTheme } from '../../theme/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
+
+// Hooks
+
+import useProfilePhoto from '../../hooks/useProfilePhoto';
+import useBiometrics from '../../hooks/useBiometrics';
 
 // Styles
 
@@ -30,6 +36,9 @@ import ProfileMenu from './views/ProfileMenu';
 import ThemeModal from '../../theme/ThemeModal';
 import NutritionGoalsModal from './goals/NutritionGoalsModal';
 import PersonalInformationModal from './personal/PersonalInformationModal';
+import AboutModal from './about/AboutModal';
+import ProfilePhotoModal from './photo/ProfilePhotoModal';
+import SecurityModal from './security/SecurityModal';
 
 export default function ProfileScreen({ navigation }) {
     const { colors } = useTheme();
@@ -37,15 +46,43 @@ export default function ProfileScreen({ navigation }) {
 
     const styles = createProfileStyles(colors);
 
+    // Profile photo
+
+    const {
+        photoUri,
+        isLoading: photoLoading,
+        choosePhoto,
+        takePhoto,
+        removePhoto,
+    } = useProfilePhoto(user?.uid);
+
+    // Biometrics
+
+    const {
+        availability,
+        enabled: biometricEnabled,
+        isLoading: biometricLoading,
+        isSaving: biometricSaving,
+        toggleBiometrics,
+    } = useBiometrics(user?.uid);
+
     // State
 
     const [themeModalVisible, setThemeModalVisible] = useState(false);
     const [goalsModalVisible, setGoalsModalVisible] = useState(false);
     const [personalModalVisible, setPersonalModalVisible] = useState(false);
+    const [aboutModalVisible, setAboutModalVisible] = useState(false);
+    const [photoModalVisible, setPhotoModalVisible] = useState(false);
+    const [securityModalVisible, setSecurityModalVisible] = useState(false);
 
-    function showPlaceholder(title) {
-        Alert.alert(title, 'Coming soon');
-    }
+    // Reset user modals
+
+    useEffect(() => {
+        setGoalsModalVisible(false);
+        setPersonalModalVisible(false);
+        setPhotoModalVisible(false);
+        setSecurityModalVisible(false);
+    }, [user?.uid]);
 
     // Appearance
 
@@ -75,6 +112,36 @@ export default function ProfileScreen({ navigation }) {
 
     function handleClosePersonalInformation() {
         setPersonalModalVisible(false);
+    }
+
+    // Profile photo
+
+    function handleOpenPhoto() {
+        setPhotoModalVisible(true);
+    }
+
+    function handleClosePhoto() {
+        setPhotoModalVisible(false);
+    }
+
+    // Security
+
+    function handleOpenSecurity() {
+        setSecurityModalVisible(true);
+    }
+
+    function handleCloseSecurity() {
+        setSecurityModalVisible(false);
+    }
+
+    // About Meallu
+
+    function handleOpenAbout() {
+        setAboutModalVisible(true);
+    }
+
+    function handleCloseAbout() {
+        setAboutModalVisible(false);
     }
 
     // Favorite recipes
@@ -139,7 +206,7 @@ export default function ProfileScreen({ navigation }) {
             id: 'about',
             title: 'About Meallu',
             icon: Info,
-            onPress: () => showPlaceholder('About Meallu'),
+            onPress: handleOpenAbout,
         },
     ];
 
@@ -169,6 +236,12 @@ export default function ProfileScreen({ navigation }) {
             title: 'My statistics',
             icon: ChartNoAxesColumn,
             onPress: handleOpenStatistics,
+        },
+        {
+            id: 'security',
+            title: 'Security',
+            icon: ShieldCheck,
+            onPress: handleOpenSecurity,
         },
     ];
 
@@ -221,6 +294,8 @@ export default function ProfileScreen({ navigation }) {
                         user={user}
                         colors={colors}
                         styles={styles}
+                        photoUri={photoUri}
+                        onChangePhoto={handleOpenPhoto}
                         onEditProfile={handleOpenPersonalInformation}
                     />
                 ) : (
@@ -284,6 +359,41 @@ export default function ProfileScreen({ navigation }) {
                     onClose={handleClosePersonalInformation}
                 />
             )}
+
+            {/* Profile photo modal */}
+
+            {user && (
+                <ProfilePhotoModal
+                    visible={photoModalVisible}
+                    onClose={handleClosePhoto}
+                    photoUri={photoUri}
+                    isLoading={photoLoading}
+                    onTakePhoto={takePhoto}
+                    onChoosePhoto={choosePhoto}
+                    onRemovePhoto={removePhoto}
+                />
+            )}
+
+            {/* Security modal */}
+
+            {user && (
+                <SecurityModal
+                    visible={securityModalVisible}
+                    onClose={handleCloseSecurity}
+                    availability={availability}
+                    enabled={biometricEnabled}
+                    isLoading={biometricLoading}
+                    isSaving={biometricSaving}
+                    onToggle={toggleBiometrics}
+                />
+            )}
+
+            {/* About Meallu modal */}
+
+            <AboutModal
+                visible={aboutModalVisible}
+                onClose={handleCloseAbout}
+            />
 
         </SafeAreaView>
     );
